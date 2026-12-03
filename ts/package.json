@@ -1,0 +1,37 @@
+{
+  "name": "curso-testing-ts",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Curso Testing y Calidad de Software - pista TypeScript",
+  "scripts": {
+    "test": "vitest run ejercicios",
+    "test:ejercicios": "vitest run ejercicios",
+    "test:contenedores": "cross-env CONTENEDORES=1 TESTCONTAINERS_RYUK_DISABLED=true vitest run ejercicios/m04",
+    "test:cobertura": "vitest run --coverage ejercicios",
+    "test:watch": "vitest",
+    "test:api": "vitest run --config vitest.api.config.ts ejercicios/m05",
+    "test:api:ejercicios": "vitest run --config vitest.api.config.ts ejercicios/m05",
+    "test:ui": "vitest run --config vitest.api.config.ts ejercicios/m07",
+    "test:ui:ejercicios": "vitest run --config vitest.api.config.ts ejercicios/m07",
+    "test:calidad": "vitest run --config vitest.calidad.config.ts",
+    "test:calidad:cobertura": "vitest run --config vitest.calidad.config.ts --coverage",
+    "mutacion": "stryker run",
+    "sonar": "npm run test:calidad:cobertura && node scripts/sonar-ts.mjs"
+  },
+  "devDependencies": {
+    "@sonar/scan": "^5.1.0",
+    "@stryker-mutator/core": "^10.1.1",
+    "@stryker-mutator/vitest-runner": "^10.1.1",
+    "@testcontainers/postgresql": "^12.2.2",
+    "@types/pg": "^8.23.1",
+    "@types/selenium-webdriver": "^4.35.7",
+    "@vitest/coverage-v8": "^2.1.8",
+    "ajv": "^8.20.0",
+    "cross-env": "^10.1.0",
+    "pg": "^8.23.1",
+    "selenium-webdriver": "^4.54.0",
+    "typescript": "^5.6.3",
+    "vitest": "^2.1.8"
+  }
+}

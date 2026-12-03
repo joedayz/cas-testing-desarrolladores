@@ -1,0 +1,17 @@
+{
+  "title": "Pedido",
+  "type": "object",
+  "required": ["id", "cliente", "producto", "unidades", "precioUnitario", "descuento", "envio", "total", "estado"],
+  "additionalProperties": false,
+  "properties": {
+    "id": { "type": "integer", "minimum": 1 },
+    "cliente": { "type": "string", "minLength": 1 },
+    "producto": { "type": "string", "minLength": 1 },
+    "unidades": { "type": "integer", "minimum": 1 },
+    "precioUnitario": { "type": "number", "minimum": 0.01 },
+    "descuento": { "type": "number", "minimum": 0 },
+    "envio": { "type": "number", "minimum": 0 },
+    "total": { "type": "number", "minimum": 0 },
+    "estado": { "enum": ["CREADO", "PAGADO", "ENVIADO", "ENTREGADO", "CANCELADO"] }
+  }
+}

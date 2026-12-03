@@ -1,0 +1,13 @@
+target/
+node_modules/
+coverage/
+.idea/
+*.iml
+.vscode/
+.DS_Store
+rendimiento/resultados/*
+!rendimiento/resultados/.gitkeep
+.sonar-token
+ts/reports/
+ts/coverage/
+ts/.stryker-tmp/

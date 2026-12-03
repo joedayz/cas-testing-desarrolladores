@@ -1,0 +1,14 @@
+{
+  "title": "Error",
+  "type": "object",
+  "required": ["codigo", "mensaje"],
+  "additionalProperties": false,
+  "properties": {
+    "codigo": {
+      "enum": ["SOLICITUD_INVALIDA", "PEDIDO_NO_ENCONTRADO", "ACCESO_DENEGADO", "ESTADO_INVALIDO",
+               "PAGO_RECHAZADO", "PASARELA_NO_DISPONIBLE", "NO_AUTENTICADO", "PROHIBIDO",
+               "RUTA_NO_ENCONTRADA", "METODO_NO_PERMITIDO", "TIPO_NO_SOPORTADO"]
+    },
+    "mensaje": { "type": "string", "minLength": 1 }
+  }
+}

@@ -1,0 +1,3 @@
+id;requisito;titulo;precondiciones;pasos;resultado_esperado;tecnica;nivel;prioridad;automatizable;estado
+TC-001;REQ-12;Cancelar un pedido recien creado;Usuario ana autenticada. Pedido en estado CREADO;1. Solicitar la cancelacion del pedido;El pedido pasa a CANCELADO y devuelve 200;Transiciones de estado;API;Alta;Si;Disenado
+TC-002;REQ-12;No se puede cancelar un pedido enviado;Pedido en estado ENVIADO;1. Solicitar la cancelacion del pedido;Respuesta 409 con codigo ESTADO_INVALIDO y el pedido sigue ENVIADO;Transiciones de estado;API;Alta;Si;Disenado

@@ -1,0 +1,3 @@
+requisito;criterio_aceptacion;caso_de_prueba;nivel;ultimo_resultado;defecto
+REQ-12;CA-12.1 Cancelar pedido creado;TC-001;API;Pendiente;
+REQ-12;CA-12.2 No cancelar pedido enviado;TC-002;API;Pendiente;

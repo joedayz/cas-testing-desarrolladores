@@ -1,0 +1,6 @@
+body { font-family: sans-serif; max-width: 900px; margin: 1.5rem auto; }
+fieldset { margin-bottom: 1rem; }
+label { display: inline-block; margin: .2rem .8rem .2rem 0; }
+table { border-collapse: collapse; width: 100%; }
+td, th { border: 1px solid #ccc; padding: .3rem; }
+.error { color: #b00020; } .ok { color: #0a6b2d; }

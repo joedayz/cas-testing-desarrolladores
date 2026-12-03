@@ -1,0 +1,122 @@
+openapi: 3.0.3
+info:
+  title: API de la Tienda
+  version: 1.0.0
+  description: |
+    Contrato de la API usada en el curso. Es la fuente de verdad para las pruebas de API.
+    Reglas de negocio: RN-01 (descuento), RN-02 (envio), RN-03 (estados), RN-04 (pago), RN-06 (permisos).
+servers:
+  - url: http://localhost:8080
+security:
+  - basicAuth: []
+paths:
+  /api/pedidos:
+    post:
+      summary: Crea un pedido del usuario autenticado
+      description: |
+        El cliente del pedido es SIEMPRE el usuario autenticado. Cualquier campo no definido en el
+        cuerpo (cliente, descuento, estado...) se ignora.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SolicitudPedido' }
+      responses:
+        '201':
+          description: Pedido creado. Cabecera Location con la URL del recurso.
+          content:
+            application/json:
+              schema: { $ref: 'pedido.schema.json' }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+        '415': { $ref: '#/components/responses/Error' }
+    get:
+      summary: Lista los pedidos. Usuario normal, los suyos; administrador, todos (RN-06)
+      responses:
+        '200':
+          description: Lista de pedidos
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: 'pedido.schema.json' }
+        '401': { $ref: '#/components/responses/Error' }
+  /api/pedidos/{id}:
+    get:
+      summary: Obtiene un pedido (propio, o cualquiera si es administrador)
+      parameters: [ { $ref: '#/components/parameters/Id' } ]
+      responses:
+        '200':
+          description: El pedido
+          content:
+            application/json:
+              schema: { $ref: 'pedido.schema.json' }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+  /api/pedidos/{id}/pagar:
+    post:
+      summary: Cobra el pedido (CREADO -> PAGADO). Importe superior a 1000 es rechazado por la pasarela simulada
+      parameters: [ { $ref: '#/components/parameters/Id' } ]
+      responses:
+        '200': { description: Pedido pagado, content: { application/json: { schema: { $ref: 'pedido.schema.json' } } } }
+        '402': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+        '503': { $ref: '#/components/responses/Error' }
+  /api/pedidos/{id}/cancelar:
+    post:
+      summary: Cancela el pedido (CREADO o PAGADO -> CANCELADO)
+      parameters: [ { $ref: '#/components/parameters/Id' } ]
+      responses:
+        '200': { description: Pedido cancelado, content: { application/json: { schema: { $ref: 'pedido.schema.json' } } } }
+        '403': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+  /api/pedidos/{id}/enviar:
+    post:
+      summary: Envia el pedido (PAGADO -> ENVIADO). Solo ADMIN
+      parameters: [ { $ref: '#/components/parameters/Id' } ]
+      responses:
+        '200': { description: Pedido enviado, content: { application/json: { schema: { $ref: 'pedido.schema.json' } } } }
+        '403': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+  /api/pedidos/{id}/entregar:
+    post:
+      summary: Marca como entregado (ENVIADO -> ENTREGADO). Solo ADMIN
+      parameters: [ { $ref: '#/components/parameters/Id' } ]
+      responses:
+        '200': { description: Pedido entregado, content: { application/json: { schema: { $ref: 'pedido.schema.json' } } } }
+        '403': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+components:
+  securitySchemes:
+    basicAuth: { type: http, scheme: basic }
+  parameters:
+    Id:
+      name: id
+      in: path
+      required: true
+      schema: { type: integer, minimum: 1 }
+  responses:
+    Error:
+      description: Error. SIEMPRE con cuerpo JSON {codigo, mensaje}
+      content:
+        application/json:
+          schema: { $ref: 'error.schema.json' }
+  schemas:
+    SolicitudPedido:
+      type: object
+      required: [producto, unidades, precioUnitario, pesoKg, zona, tipoCliente]
+      properties:
+        producto: { type: string, minLength: 1 }
+        unidades: { type: integer, minimum: 1 }
+        precioUnitario: { type: number, minimum: 0.01, description: "Maximo 2 decimales" }
+        pesoKg: { type: number, minimum: 0.01, maximum: 30 }
+        zona: { enum: [NACIONAL, INTERNACIONAL] }
+        express: { type: boolean, default: false }
+        tipoCliente: { enum: [ESTANDAR, PREMIUM] }

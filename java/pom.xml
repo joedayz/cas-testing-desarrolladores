@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <parent>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-parent</artifactId>
+    <version>3.3.5</version>
+    <relativePath/>
+  </parent>
+
+  <groupId>es.curso</groupId>
+  <artifactId>curso-testing</artifactId>
+  <version>1.0.0</version>
+  <packaging>pom</packaging>
+  <name>Curso Testing y Calidad de Software - Java</name>
+
+  <modules>
+    <module>app</module>
+    <module>ejercicios</module>
+  </modules>
+
+  <properties>
+    <java.version>17</java.version>
+    <maven.compiler.release>17</maven.compiler.release>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <selenium.version>4.25.0</selenium.version>
+    <wiremock.version>3.9.2</wiremock.version>
+    <rest-assured.version>5.5.0</rest-assured.version>
+    <archunit.version>1.3.0</archunit.version>
+    <jacoco.version>0.8.16</jacoco.version>
+    <pitest.version>1.30.2</pitest.version>
+    <!-- SonarQube: el servidor del curso (node scripts/sonar.mjs iniciar). Token en .sonar-token -->
+    <sonar.projectKey>curso-tienda</sonar.projectKey>
+    <sonar.projectName>Curso - Tienda</sonar.projectName>
+    <sonar.host.url>http://localhost:9000</sonar.host.url>
+  </properties>
+</project>
