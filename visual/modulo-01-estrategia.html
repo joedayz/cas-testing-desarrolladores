@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Módulo 01 · Fundamentos y estrategia de testing (visual)</title>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<nav class="top"><a href="index.html">← Todas las infografías</a></nav>
+<header class="hero"><div class="wrap">
+  <small>Módulo 01 · Guía visual</small>
+  <h1>Fundamentos y estrategia de testing</h1>
+  <p>Qué probar, con cuánta profundidad y en qué nivel. Es la base de todo el curso y sirve igual si programas, diseñas pruebas, lideras o decides.</p>
+</div></header>
+<main>
+
+<section>
+  <h2><span class="n">1</span>Para qué se prueba</h2>
+  <p class="lead">Probar no demuestra que no hay defectos. Reduce el riesgo de que uno llegue a producción y abarata encontrarlo.</p>
+  <div class="grid g2">
+    <div>
+      <p><b>Cuanto más tarde se encuentra un defecto, más gente y más trabajo implica.</b> (Escala ilustrativa, no es una medición.)</p>
+      <div class="bar"><div class="lbl">En el diseño</div><div class="b" style="width:60px;background:var(--verde)">poco</div></div>
+      <div class="bar"><div class="lbl">Al programar</div><div class="b" style="width:130px;background:#8cc152">algo</div></div>
+      <div class="bar"><div class="lbl">En pruebas</div><div class="b" style="width:220px;background:var(--ambar)">bastante</div></div>
+      <div class="bar"><div class="lbl">En producción</div><div class="b" style="width:340px;background:var(--rojo)">mucho</div></div>
+    </div>
+    <div class="grid" style="gap:8px">
+      <div class="card"><h3>Defecto → Fallo</h3><p><b>Defecto</b> es el error en el código o la configuración. <b>Fallo</b> es lo que se ve cuando ese defecto se ejecuta.</p></div>
+      <div class="card"><h3>Oráculo</h3><p>Lo que permite saber si el resultado es correcto: una especificación, una regla de negocio o un contrato.</p></div>
+      <div class="card"><h3>Regresión</h3><p>Algo que funcionaba y deja de funcionar tras un cambio.</p></div>
+    </div>
+  </div>
+  <div class="pregunta"><b>Una prueba útil responde esto:</b> si este comportamiento se rompe, ¿me enteraré? Una prueba que nunca puede fallar no aporta información.</div>
+</section>
+
+<section>
+  <h2><span class="n">2</span>Dónde poner el esfuerzo: el riesgo</h2>
+  <p class="lead"><b>Riesgo = probabilidad de fallo × impacto del fallo.</b> No se prueba todo igual.</p>
+  <div class="grid g2">
+    <div>
+      <table class="m">
+        <tr><th></th><th>Probabilidad baja</th><th>Probabilidad media</th><th>Probabilidad alta</th></tr>
+        <tr><th>Impacto alto</th><td class="v3">Pruebas dirigidas</td><td class="v4">Varios niveles</td><td class="v4">Exhaustivas y con revisión</td></tr>
+        <tr><th>Impacto medio</th><td class="v2">Una prueba por regla</td><td class="v3">Pruebas dirigidas</td><td class="v4">Varios niveles</td></tr>
+        <tr><th>Impacto bajo</th><td class="v1">Sin pruebas dedicadas</td><td class="v2">Una prueba por regla</td><td class="v3">Pruebas dirigidas</td></tr>
+      </table>
+    </div>
+    <div class="grid" style="gap:8px">
+      <div class="card"><h3>¿Qué sube la <u>probabilidad</u>?</h3><p>Código nuevo o muy tocado, lógica compleja, muchas dependencias, poca experiencia del equipo, historial de defectos.</p></div>
+      <div class="card"><h3>¿Qué sube el <u>impacto</u>?</h3><p>Dinero, datos personales, seguridad, obligaciones legales, muchos usuarios, dificultad de corregir en producción.</p></div>
+    </div>
+  </div>
+  <div class="nota"><b>Ejemplo:</b> un cálculo de importes toca dinero y tiene condiciones, así que merece pruebas exhaustivas. El texto de un mensaje en pantalla tiene impacto bajo: basta una comprobación.</div>
+</section>
+
+<section>
+  <h2><span class="n">3</span>Niveles de prueba: la pirámide</h2>
+  <p class="lead">Regla de decisión: <b>cubre cada comportamiento en el nivel más bajo que pueda detectar el fallo.</b> Los niveles altos comprueban que las piezas están bien conectadas, no que cada regla sea correcta.</p>
+  <div class="grid g2">
+    <div class="pir">
+      <div style="width:34%;background:var(--rojo)">E2E<small>pocas · lentas · frágiles</small></div>
+      <div style="width:58%;background:var(--ambar)">API e integración<small>algunas · segundos</small></div>
+      <div style="width:90%;background:var(--verde)">Unitarias<small>muchas · milisegundos · baratas</small></div>
+    </div>
+    <div>
+      <p><b>Datos reales de este curso</b> (sobre la aplicación de ejemplo):</p>
+      <div class="bar"><div class="lbl">Unitarias</div><div class="b" style="width:30px;background:var(--verde)"></div><span>milisegundos</span></div>
+      <div class="bar"><div class="lbl">20 combinaciones por API</div><div class="b" style="width:120px;background:var(--ambar)"></div><span>≈ 10 s</span></div>
+      <div class="bar"><div class="lbl">7 pruebas de navegador</div><div class="b" style="width:230px;background:var(--rojo)"></div><span>≈ 40 s</span></div>
+      <div class="card" style="margin-top:10px"><h3>El «cono de helado» (lo que hay que evitar)</h3><p>Muchas pruebas manuales y E2E y pocas unitarias: ciclos lentos, pruebas inestables y fallos difíciles de diagnosticar.</p></div>
+    </div>
+  </div>
+  <div class="grid g3" style="margin-top:12px">
+    <div class="card"><h3>Smoke (humo)</h3><p>¿Arranca y responde lo imprescindible? Segundos.</p></div>
+    <div class="card"><h3>Regresión</h3><p>¿Lo que funcionaba sigue funcionando?</p></div>
+    <div class="card"><h3>Ojo</h3><p>Smoke y regresión son <b>propósitos</b>, no niveles. Una regresión puede mezclar unitarias, API y E2E.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">4</span>¿Conviene automatizar esta prueba?</h2>
+  <p class="lead">Cuantos más criterios se cumplan, más conviene.</p>
+  <div class="grid g3">
+    <div class="card"><div class="big" style="color:var(--azul)">1</div><h3>Se repite</h3><p>Se ejecutará muchas veces (regresión, cada cambio).</p></div>
+    <div class="card"><div class="big" style="color:var(--azul)">2</div><h3>Es objetivo</h3><p>Una máquina puede decidir si pasa o falla.</p></div>
+    <div class="card"><div class="big" style="color:var(--azul)">3</div><h3>Es crítico</h3><p>Funcionalidad de riesgo alto.</p></div>
+    <div class="card"><div class="big" style="color:var(--azul)">4</div><h3>Es estable</h3><p>El comportamiento y la interfaz cambian poco.</p></div>
+    <div class="card"><div class="big" style="color:var(--azul)">5</div><h3>A mano es penoso</h3><p>Lento, tedioso o propenso a error.</p></div>
+    <div class="card"><div class="big" style="color:var(--azul)">6</div><h3>Muchos datos</h3><p>Necesita muchas combinaciones.</p></div>
+  </div>
+  <div class="vs" style="margin-top:12px">
+    <div class="bien"><h3>✔ Automatiza</h3>Reglas de cálculo, contratos de API, flujos críticos que se repiten en cada versión.</div>
+    <div class="mal"><h3>✘ No automatices</h3>Algo que se hará una sola vez, una pantalla que cambia cada semana, algo subjetivo («¿se ve bien?») o un flujo cuya preparación cuesta más que probarlo a mano.</div>
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">5</span>Cuatro técnicas para diseñar casos</h2>
+  <p class="lead">Probar «unos cuantos valores» deja huecos. Estas técnicas dan cobertura sistemática. Los ejemplos de abajo usan una taquilla de cine, no la aplicación del curso.</p>
+  <div class="grid g2x">
+    <div class="card">
+      <h3>A · Particiones de equivalencia</h3>
+      <p>Se agrupan las entradas que deben comportarse igual y se prueba <b>un valor por grupo</b>, incluidos los grupos inválidos.</p>
+      <p><b>Entrada por edad:</b></p>
+      <div class="flow mini" style="gap:8px">
+        <div class="step" style="background:var(--rojo);min-height:0;padding:6px 8px"><b>&lt; 0</b><span>inválida</span></div>
+        <div class="step" style="background:var(--verde);min-height:0;padding:6px 8px"><b>0–11</b><span>niño</span></div>
+        <div class="step" style="background:var(--azul);min-height:0;padding:6px 8px"><b>12–64</b><span>adulto</span></div>
+        <div class="step" style="background:var(--violeta);min-height:0;padding:6px 8px"><b>≥ 65</b><span>senior</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>B · Valores límite</h3>
+      <p>Los defectos se esconden en los bordes (<code>&gt;</code> frente a <code>&gt;=</code>). Se prueba el borde y sus vecinos.</p>
+      <p><b>Mismos tramos:</b> <span class="mono">-1</span> <span class="mono">0</span> · <span class="mono">11</span> <span class="mono">12</span> · <span class="mono">64</span> <span class="mono">65</span></p>
+      <p>Si solo pruebas 30 y 70, nunca sabrás si 12 se cobra como adulto o como niño.</p>
+    </div>
+    <div class="card">
+      <h3>C · Tabla de decisión</h3>
+      <p>Para resultados que dependen de <b>combinaciones</b> de condiciones. Cada columna es un caso.</p>
+      <table class="m" style="font-size:.85rem">
+        <tr><th>Préstamo de libro</th><th>C1</th><th>C2</th><th>C3</th></tr>
+        <tr><th>¿Socio activo?</th><td class="v1">sí</td><td class="v1">sí</td><td class="v4">no</td></tr>
+        <tr><th>¿Libro disponible?</th><td class="v1">sí</td><td class="v4">no</td><td class="v2">—</td></tr>
+        <tr><th>Resultado</th><td class="v1">Prestar</td><td class="v2">Lista de espera</td><td class="v4">Rechazar</td></tr>
+      </table>
+      <p>Con N condiciones hay hasta 2<sup>N</sup> columnas. Se reducen juntando las que dan lo mismo.</p>
+    </div>
+    <div class="card">
+      <h3>D · Transiciones de estado</h3>
+      <p>Cuando importa el <b>historial</b>. Se prueba cada salto permitido <b>y los no permitidos</b>.</p>
+      <div class="flow mini" style="gap:10px;margin:6px 0">
+        <div class="step" style="background:var(--azul);min-height:0;padding:6px 8px"><b>Abierto</b></div>
+        <div class="step" style="background:var(--ambar);min-height:0;padding:6px 8px"><b>En curso</b></div>
+        <div class="step" style="background:var(--verde);min-height:0;padding:6px 8px"><b>Resuelto</b></div>
+        <div class="step" style="background:var(--gris);min-height:0;padding:6px 8px"><b>Cerrado</b></div>
+      </div>
+      <p><b>Error típico:</b> probar solo los saltos válidos. Los inválidos son casi todos.</p>
+    </div>
+  </div>
+  <table class="m" style="margin-top:8px">
+    <tr><th>Si la regla depende de…</th><th>Usa</th></tr>
+    <tr><td class="v2">Un valor numérico o rangos</td><td class="v1">Particiones + valores límite</td></tr>
+    <tr><td class="v2">Varias condiciones combinadas</td><td class="v1">Tabla de decisión</td></tr>
+    <tr><td class="v2">El estado anterior</td><td class="v1">Transiciones de estado</td></tr>
+    <tr><td class="v2">Todo lo anterior</td><td class="v1">Combínalas: tabla para combinaciones, límites en cada rango</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2><span class="n">6</span>Criterios de aceptación: cuándo está «terminado»</h2>
+  <p class="lead">Se escriben con valores concretos y se pueden comprobar. Formato <b>Dado · Cuando · Entonces</b>.</p>
+  <div class="vs">
+    <div class="mal"><h3>✘ Ambiguo</h3>«La taquilla calcula bien el precio y es rápida.»<br><br><small>¿Qué es «bien»? ¿Qué es «rápida»? No se puede decidir si pasa o falla.</small></div>
+    <div class="bien"><h3>✔ Comprobable</h3>
+      <b>Dado</b> una persona de 65 años<br><b>Cuando</b> compra una entrada<br><b>Entonces</b> el precio es 5,00 €<br><small>Un escenario por comportamiento. Incluye casos negativos y límites.</small></div>
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">7</span>Trazabilidad: de requisito a defecto</h2>
+  <p class="lead">Permite responder: ¿está cubierto este requisito? y ¿qué requisitos se ven afectados si falla esta prueba?</p>
+  <div class="flow">
+    <div class="step" style="background:var(--azul)"><b>Requisito</b><span>Lo que se necesita</span></div>
+    <div class="step" style="background:var(--violeta)"><b>Criterio de aceptación</b><span>Cuándo está terminado</span></div>
+    <div class="step" style="background:var(--verde)"><b>Caso de prueba</b><span>Pasos y resultado esperado</span></div>
+    <div class="step" style="background:var(--ambar)"><b>Resultado</b><span>Pasado · Fallado · Bloqueado</span></div>
+    <div class="step" style="background:var(--rojo)"><b>Defecto</b><span>Con pasos para reproducir</span></div>
+  </div>
+  <div class="grid g2" style="margin-top:12px">
+    <div class="card"><h3>Equivalencias con OpenText ALM / Quality Center</h3>
+      <p><b>Requirements</b> → <span class="mono">matriz-trazabilidad.csv</span><br><b>Test Plan</b> → <span class="mono">casos-de-prueba.csv</span><br><b>Test Lab</b> → columnas de ejecución<br><b>Defects</b> → <span class="mono">plantilla-defecto.md</span></p></div>
+    <div class="card"><h3>Un buen informe de defecto lleva</h3><p>Título concreto · pasos para reproducir · resultado esperado · resultado obtenido · entorno · severidad · evidencia.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">8</span>Qué se lleva cada rol</h2>
+  <div class="roles">
+    <div class="rol r-manager"><h3><span class="tag t-manager">Manager</span></h3><ul><li>Pedir pruebas según riesgo, no «probar todo».</li><li>Entender por qué una pirámide invertida cuesta tiempo y dinero.</li><li>Exigir criterios de aceptación medibles.</li></ul></div>
+    <div class="rol r-lider"><h3><span class="tag t-lider">Líder técnico</span></h3><ul><li>Decidir el nivel más bajo que cubre cada riesgo.</li><li>Repartir qué se automatiza y qué no.</li><li>Garantizar la trazabilidad.</li></ul></div>
+    <div class="rol r-qa"><h3><span class="tag t-qa">QA</span></h3><ul><li>Aplicar las cuatro técnicas de diseño.</li><li>Redactar casos con resultado esperado.</li><li>Reportar defectos reproducibles.</li></ul></div>
+    <div class="rol r-dev"><h3><span class="tag t-dev">Dev</span></h3><ul><li>Poner cada prueba en el nivel adecuado.</li><li>Pensar en bordes y estados no permitidos.</li><li>Convertir criterios en pruebas automáticas.</li></ul></div>
+  </div>
+  <div class="pregunta"><b>Para debatir en el grupo:</b> en su proyecto, ¿qué parte tiene el riesgo más alto y qué nivel de prueba la protege hoy?</div>
+</section>
+
+</main>
+<footer>Curso «Testing y Calidad de Software para Desarrolladores» · Módulo 01 · Se imprime bien (Ctrl+P)</footer>
+</body>
+</html>

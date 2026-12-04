@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Módulo 02 · Pruebas unitarias (visual)</title>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<nav class="top"><a href="index.html">← Todas las infografías</a></nav>
+<header class="hero"><div class="wrap">
+  <small>Módulo 02 · Guía visual</small>
+  <h1>Pruebas unitarias</h1>
+  <p>Cómo es una buena prueba unitaria, cómo se escribe y para qué sirve cuando hay que corregir un defecto o cambiar código con seguridad.</p>
+</div></header>
+<main>
+
+<section>
+  <h2><span class="n">1</span>Una buena prueba cumple FIRST</h2>
+  <p class="lead">Una prueba unitaria verifica una unidad pequeña de comportamiento (una función o una clase) de forma aislada.</p>
+  <div class="grid g5">
+    <div class="card"><div class="letra" style="background:var(--azul)">F</div><h3>Fast · rápida</h3><p>Milisegundos. Se ejecuta en cada cambio.</p></div>
+    <div class="card"><div class="letra" style="background:var(--verde)">I</div><h3>Isolated · aislada</h3><p>No depende de otras pruebas, del orden, de la red ni de la hora.</p></div>
+    <div class="card"><div class="letra" style="background:var(--violeta)">R</div><h3>Repeatable</h3><p>Mismo resultado en cualquier máquina y momento.</p></div>
+    <div class="card"><div class="letra" style="background:var(--ambar)">S</div><h3>Self-validating</h3><p>Dice «pasa» o «falla». Nadie interpreta la salida.</p></div>
+    <div class="card"><div class="letra" style="background:var(--rojo)">T</div><h3>Timely</h3><p>Se escribe junto al código, no meses después.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">2</span>Probar comportamiento, no implementación</h2>
+  <div class="vs">
+    <div class="mal"><h3>✘ Prueba frágil</h3>Comprueba que se llamó a un método privado o que se usó un bucle concreto.<br><br><b>Se rompe al refactorizar</b> aunque el comportamiento no haya cambiado.</div>
+    <div class="bien"><h3>✔ Prueba sólida</h3>«Dadas estas entradas, se obtiene esta salida o este efecto observable.»<br><br><b>Sobrevive al refactor.</b> Solo falla si el comportamiento cambia.</div>
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">3</span>Estructura Arrange · Act · Assert</h2>
+  <div class="flow">
+    <div class="step" style="background:var(--azul)"><b>Arrange · preparar</b><span>Los datos y el contexto.</span></div>
+    <div class="step" style="background:var(--ambar)"><b>Act · ejecutar</b><span>Una sola acción.</span></div>
+    <div class="step" style="background:var(--verde)"><b>Assert · comprobar</b><span>El resultado que importa.</span></div>
+  </div>
+<pre><span class="k">@Test</span>
+void clienteSeniorPagaCincoEuros() {
+    <span class="c">// Arrange</span>
+    int edad = 65;
+    <span class="c">// Act</span>
+    BigDecimal precio = Taquilla.precioEntrada(edad);
+    <span class="c">// Assert</span>
+    assertEquals(<span class="s">"5.00"</span>, precio.toPlainString());
+}</pre>
+  <div class="grid g3">
+    <div class="card"><h3>Una acción por prueba</h3><p>Si necesitas dos «Act», son dos pruebas.</p></div>
+    <div class="card"><h3>El nombre cuenta qué pasa</h3><p><span class="mono">rechazaUnidadesNoPositivas</span> sí. <span class="mono">test1</span> no.</p></div>
+    <div class="card"><h3>Falla y se explica sola</h3><p>Al fallar, debe decir qué comportamiento se rompió.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">4</span>Casos, datos y aserciones</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Qué casos incluir siempre</h3>
+      <p>✔ Un caso normal<br>✔ Cada borde y sus vecinos<br>✔ Entradas inválidas (nulos, negativos, vacíos, fuera de rango)<br>✔ El comportamiento ante errores</p></div>
+    <div class="card"><h3>Datos</h3>
+      <p>Valores <b>concretos y legibles</b>: <span class="mono">12</span> unidades se entiende, <span class="mono">random()</span> no se puede reproducir. Cada valor debe tener un motivo.</p></div>
+  </div>
+  <div class="vs" style="margin-top:12px">
+    <div class="mal"><h3>✘ Aserción débil</h3><span class="mono">assertNotNull(precio)</span><br><span class="mono">assertTrue(precio &gt; 0)</span><br><br>Deja pasar un importe equivocado.</div>
+    <div class="bien"><h3>✔ Aserción del valor completo</h3><span class="mono">assertEquals("5.00", precio.toPlainString())</span><br><br>Falla si el importe cambia.</div>
+  </div>
+  <div class="grid g3" style="margin-top:12px">
+    <div class="card"><h3>Dinero en Java</h3><p>Con <span class="mono">BigDecimal</span>, <span class="mono">equals</span> mira también la escala: <span class="mono">4.0</span> ≠ <span class="mono">4.00</span>. <span class="mono">compareTo</span> compara solo el valor. Decide cuál necesitas.</p></div>
+    <div class="card"><h3>Excepciones</h3><p>Comprueba el <b>tipo</b> y, si es parte del contrato, el <b>mensaje</b>.</p></div>
+    <div class="card"><h3>Lo que no debe cambiar</h3><p>Tras un error, comprueba también que el estado se mantiene.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">5</span>Pruebas parametrizadas: una tabla en lugar de veinte métodos</h2>
+  <p class="lead">Cuando la lógica es la misma y solo cambian los datos.</p>
+  <div class="vs">
+    <div class="mal"><h3>✘ Un método por caso</h3>Veinte métodos casi idénticos: difícil de leer y de mantener.</div>
+    <div class="bien"><h3>✔ Una tabla</h3>
+<pre style="margin:0"><span class="k">@ParameterizedTest</span>
+<span class="k">@CsvSource</span>({ <span class="s">"11, 4.00"</span>, <span class="s">"12, 8.00"</span>,
+  <span class="s">"64, 8.00"</span>, <span class="s">"65, 5.00"</span> })
+void precioPorEdad(int edad, String esperado)</pre></div>
+  </div>
+  <table class="m" style="margin-top:8px">
+    <tr><th>Fuente (JUnit 5)</th><th>Úsala cuando</th></tr>
+    <tr><td class="v2"><span class="mono">@ValueSource</span></td><td class="v1">Un solo parámetro simple</td></tr>
+    <tr><td class="v2"><span class="mono">@CsvSource</span></td><td class="v1">Tabla corta de primitivos y enums</td></tr>
+    <tr><td class="v2"><span class="mono">@EnumSource</span></td><td class="v1">Probar todos los valores de un enum</td></tr>
+    <tr><td class="v2"><span class="mono">@MethodSource</span></td><td class="v1">Objetos complejos o datos generados por código</td></tr>
+  </table>
+  <div class="nota"><b>Consejos:</b> pon un <span class="mono">name</span> con los datos para que el informe se lea. No pongas <span class="mono">if</span> dentro de la prueba. No uses el código de producción para calcular el resultado esperado.</div>
+</section>
+
+<section>
+  <h2><span class="n">6</span>Dependencias ocultas: lo que rompe el aislamiento</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Una prueba unitaria no debe depender de…</h3>
+      <p>🕒 el reloj del sistema · 🎲 números aleatorios · 🔧 variables de entorno · 📁 archivos · 🌐 la red · 🗄️ la base de datos · 🔢 el orden de ejecución · ♻️ estado estático compartido</p></div>
+    <div class="card"><h3>Cómo se evita</h3>
+      <p>• Pasa la dependencia como parámetro (un <span class="mono">Clock</span>, un generador, un repositorio).<br>• No uses estado global mutable.<br>• Crea los objetos en cada prueba o en <span class="mono">@BeforeEach</span>.</p></div>
+  </div>
+  <div class="pregunta"><b>Señal de alarma:</b> una prueba que pasa sola pero falla dentro de la suite, o solo a ciertas horas, depende de algo oculto.</div>
+</section>
+
+<section>
+  <h2><span class="n">7</span>Corregir un defecto con una prueba por delante</h2>
+  <div class="flow">
+    <div class="step" style="background:var(--rojo)"><b>1 · Reproduce</b><span>Escribe una prueba, basada en la especificación, que falle por el defecto. Si no falla, no lo has entendido.</span></div>
+    <div class="step" style="background:var(--ambar)"><b>2 · Corrige</b><span>Con el cambio mínimo.</span></div>
+    <div class="step" style="background:var(--verde)"><b>3 · Verde</b><span>La prueba pasa. Ejecuta toda la suite.</span></div>
+    <div class="step" style="background:var(--azul)"><b>4 · Se queda</b><span>La prueba queda como protección contra regresión.</span></div>
+  </div>
+  <h3 style="margin:18px 0 6px">Código heredado sin pruebas</h3>
+  <div class="flow">
+    <div class="step" style="background:var(--violeta)"><b>A · Caracteriza</b><span>Pruebas que fijan <b>lo que el código hace hoy</b>, aunque no sepas si es correcto.</span></div>
+    <div class="step" style="background:var(--verde)"><b>B · Refactoriza</b><span>Pasos pequeños, suite siempre verde.</span></div>
+    <div class="step" style="background:var(--rojo)"><b>C · Corrige</b><span>Los defectos conocidos, uno a uno, cada uno con su prueba.</span></div>
+  </div>
+  <div class="nota"><b>Nunca mezcles refactor y cambio de comportamiento en el mismo paso.</b> Primero refactor (las pruebas no cambian). Después el cambio funcional (cambia o se añade una prueba).</div>
+</section>
+
+<section>
+  <h2><span class="n">8</span>¿Cuántas pruebas bastan?</h2>
+  <p class="lead">No importa el número de pruebas ni solo el porcentaje de cobertura. Importa que <b>un cambio de comportamiento rompa alguna prueba</b>.</p>
+  <div class="flow">
+    <div class="step" style="background:var(--azul)"><b>Código correcto</b><span>Todas las pruebas pasan.</span></div>
+    <div class="step" style="background:var(--ambar)"><b>Se introduce un defecto pequeño</b><span>Por ejemplo, cambiar <span class="mono">&gt;=</span> por <span class="mono">&gt;</span>.</span></div>
+    <div class="step" style="background:var(--verde)"><b>¿Alguna prueba falla?</b><span>Sí: el defecto está atrapado.</span></div>
+    <div class="step" style="background:var(--rojo)"><b>Si ninguna falla</b><span>Falta una prueba. (Ejercicio 02-E y módulo 08.)</span></div>
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">9</span>Errores frecuentes</h2>
+  <div class="grid g3">
+    <div class="card"><h3>Sin aserciones</h3><p>O con aserciones que nunca fallan.</p></div>
+    <div class="card"><h3>Copiar el algoritmo</h3><p>Duplicar el cálculo de producción dentro de la prueba para obtener el esperado.</p></div>
+    <div class="card"><h3>Un test con 15 aserciones</h3><p>Al fallar no se sabe qué regla se rompió.</p></div>
+    <div class="card"><h3>Probar getters y setters</h3><p>Sin lógica, no hay nada que proteger.</p></div>
+    <div class="card"><h3>Pruebas ordenadas</h3><p>La 2 solo pasa si antes corrió la 1.</p></div>
+    <div class="card"><h3>try/catch sin fail()</h3><p>Si no hay excepción, la prueba pasa igual.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">10</span>Qué se lleva cada rol</h2>
+  <div class="roles">
+    <div class="rol r-manager"><h3><span class="tag t-manager">Manager</span></h3><ul><li>Las pruebas unitarias son la red que permite cambiar rápido sin romper.</li><li>Pregunta «¿cuánto tarda la suite?» y «¿qué pasa si falla?», no solo «¿qué cobertura hay?».</li></ul></div>
+    <div class="rol r-lider"><h3><span class="tag t-lider">Líder técnico</span></h3><ul><li>Pide la prueba que reproduce el defecto antes de aceptar la corrección.</li><li>Define qué hacer con el código heredado: caracterizar, refactorizar, corregir.</li></ul></div>
+    <div class="rol r-qa"><h3><span class="tag t-qa">QA</span></h3><ul><li>Revisa la lista de casos: normal, bordes, inválidos y errores.</li><li>Detecta aserciones débiles al leer las pruebas.</li></ul></div>
+    <div class="rol r-dev"><h3><span class="tag t-dev">Dev</span></h3><ul><li>Escribe pruebas FIRST con Arrange-Act-Assert.</li><li>Usa tablas parametrizadas y evita dependencias ocultas.</li></ul></div>
+  </div>
+  <div class="pregunta"><b>Para debatir en el grupo:</b> ¿cuál fue el último defecto que llegó a producción y qué prueba unitaria lo habría atrapado?</div>
+</section>
+
+</main>
+<footer>Curso «Testing y Calidad de Software para Desarrolladores» · Módulo 02 · Se imprime bien (Ctrl+P)</footer>
+</body>
+</html>
