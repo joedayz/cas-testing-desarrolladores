@@ -46,6 +46,24 @@ Puntos de integración de la Tienda:
 | Servicio y pasarela de pagos (HTTP) | Contrato JSON, errores, timeouts | WireMock (Java) / servidor falso (TS) |
 | API, seguridad, servicio y base de datos | Flujo completo | `@SpringBootTest` con puerto aleatorio |
 
+### Anotaciones que verás en este módulo
+
+Estas anotaciones son de **Spring Boot Test**, de **Testcontainers** y de **WireMock**. Se suman a las de JUnit del módulo 02.
+
+| Anotación | Qué hace | Dónde se usa |
+|---|---|---|
+| `@SpringBootTest` | Arranca **toda la aplicación** (contexto de Spring) para la prueba. Con `webEnvironment = RANDOM_PORT` levanta también un servidor real en un puerto libre | Prueba de flujo completo |
+| `@LocalServerPort` | Inyecta en un campo el puerto que eligió Spring | Para construir la URL de la prueba |
+| `@Autowired` | Spring **entrega** el objeto que necesita el campo (un repositorio, un cliente HTTP) | Casi todas las pruebas con Spring |
+| `@DataJpaTest` | Arranca **solo la capa de persistencia** con una base en memoria (H2) y **revierte** cada prueba al terminar. Es más rápido que `@SpringBootTest` | Pruebas de repositorios |
+| `@Transactional` | La prueba corre dentro de una transacción que se deshace al acabar | Dejar la base limpia sin borrar a mano |
+| `@AutoConfigureTestDatabase(replace = NONE)` | «No cambies mi base de datos por H2: usa la que he configurado» | Cuando la base es un PostgreSQL de contenedor |
+| `@ContextConfiguration(classes = ...)` | Indica qué clase configura la aplicación | Pruebas de repositorio sin `@SpringBootTest` |
+| `@Testcontainers` + `@Container` | JUnit **arranca** el contenedor antes de las pruebas y lo **destruye** después | `PostgreSQLContainer` |
+| `@ServiceConnection` | Spring Boot **conecta solo** la aplicación al contenedor, sin escribir URL ni usuario | Junto a `@Container` |
+| `@DynamicPropertySource` | Método `static` que fija propiedades de configuración **al arrancar**, cuando ya se conoce el puerto aleatorio | Apuntar la aplicación al servidor falso |
+| `@RegisterExtension` | Registra una extensión de JUnit creada en un campo, por ejemplo `WireMockExtension` (el servidor falso) | Servicios externos simulados |
+
 ## 3. Pruebas con bases de datos
 
 ### H2 embebida frente a motor real

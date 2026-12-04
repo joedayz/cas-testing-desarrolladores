@@ -103,6 +103,32 @@ Con `additionalProperties: false` el esquema detecta también la fuga de campos 
 - JavaScript: los JSON numéricos son `number` (coma flotante). Para comprobar el formato exacto (dos decimales) usa el
   texto sin interpretar de la respuesta.
 
+### Cómo se lee una prueba de REST Assured
+
+REST Assured escribe una petición como una frase: **dado** esto, **cuando** hago esto, **entonces** espero esto.
+
+```java
+given()                                         // dado: cómo es la petición
+    .auth().preemptive().basic("ana", "ana123") //   usuario y clave
+    .contentType(ContentType.JSON)              //   formato del cuerpo
+    .body(cuerpo)                               //   datos que se envían
+.when()                                         // cuando: la acción
+    .post("/api/pedidos")                       //   método HTTP y ruta
+.then()                                         // entonces: lo que debe cumplirse
+    .statusCode(201)                            //   código de estado
+    .header("Location", notNullValue());        //   cabecera (notNullValue es un «matcher» de Hamcrest)
+```
+
+| Pieza | Para qué |
+|---|---|
+| `.statusCode(201)` | Comprueba el código de estado |
+| `.body("total", comparesEqualTo(...))` | Comprueba un campo del JSON usando su ruta (`"cliente.nombre"` para campos anidados) |
+| `.extract().jsonPath().getLong("id")` | Saca un valor de la respuesta para usarlo en el siguiente paso |
+| `.log().ifValidationFails()` | Imprime la petición y la respuesta **solo si** la prueba falla: ayuda a diagnosticar |
+| `TiendaApi` (clase del curso) | Esconde puerto, usuario y formato para que la prueba quede en una línea |
+
+En TypeScript no hay esta sintaxis: se usa `fetch` y `expect(respuesta.status).toBe(201)`.
+
 ## 4. Errores: un contrato también para lo que sale mal
 
 Un cliente de la API necesita poder reaccionar a los errores por programa. Por eso **todos** los errores deben tener la

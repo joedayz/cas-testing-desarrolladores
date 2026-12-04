@@ -150,6 +150,13 @@ void precioPorEdad(int edad, String esperado)</pre></div>
 </section>
 
 <section>
+  <h2><span class="n">★</span>Las anotaciones de JUnit, una por una</h2>
+  <p class="lead">Para quien no las conozca: son las marcas <b>@Algo</b> que ves sobre las pruebas.</p>
+<table class="m" style="font-size:.9rem"><tr><th>Anotación</th><th>Qué hace</th></tr><tr><td class="v2"><span class="mono">@Test</span></td><td class="v1">Marca un método como prueba. Sin ella no se ejecuta</td></tr><tr><td class="v2"><span class="mono">@DisplayName("...")</span></td><td class="v1">Nombre legible en el informe</td></tr><tr><td class="v2"><span class="mono">@BeforeEach</span></td><td class="v1">Se ejecuta antes de cada prueba: deja objetos nuevos y estado conocido</td></tr><tr><td class="v2"><span class="mono">@AfterEach</span></td><td class="v1">Después de cada prueba, aunque falle: cierra o limpia</td></tr><tr><td class="v2"><span class="mono">@BeforeAll / @AfterAll</span></td><td class="v1">Una vez por clase (método static)</td></tr><tr><td class="v2"><span class="mono">@ParameterizedTest</span></td><td class="v1">Repite la prueba con una tabla de datos. Sustituye a @Test</td></tr><tr><td class="v2"><span class="mono">@Disabled("motivo")</span></td><td class="v1">Salta la prueba. En los ejercicios: quítala al empezar</td></tr></table>
+  <div class="nota"><b>JUnit crea una instancia nueva de la clase por cada prueba.</b> Por eso los campos no se comparten y @BeforeEach basta para dejar todo limpio.</div>
+  <div class="nota">Referencia completa: <a href="guia-anotaciones.html">guía de anotaciones</a>.</div>
+</section>
+<section>
   <h2><span class="n">10</span>Qué se lleva cada rol</h2>
   <div class="roles">
     <div class="rol r-manager"><h3><span class="tag t-manager">Manager</span></h3><ul><li>Las pruebas unitarias son la red que permite cambiar rápido sin romper.</li><li>Pregunta «¿cuánto tarda la suite?» y «¿qué pasa si falla?», no solo «¿qué cobertura hay?».</li></ul></div>

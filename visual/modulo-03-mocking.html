@@ -118,6 +118,12 @@ class PedidoServiceTest {
 </section>
 
 <section>
+  <h2><span class="n">★</span>Las piezas de Mockito, una por una</h2>
+  <p class="lead">Para quien lo ve por primera vez.</p>
+<table class="m" style="font-size:.9rem"><tr><th>Anotación</th><th>Qué hace</th></tr><tr><td class="v2"><span class="mono">@ExtendWith(MockitoExtension.class)</span></td><td class="v1">Activa Mockito en JUnit. Crea los mocks y avisa de los stubs sin usar</td></tr><tr><td class="v2"><span class="mono">@Mock</span></td><td class="v1">Crea un doble falso. Por defecto devuelve null, 0, false o vacío</td></tr><tr><td class="v2"><span class="mono">@InjectMocks</span></td><td class="v1">Crea el objeto a probar con los mocks. Opcional; en el curso se construye a mano</td></tr><tr><td class="v2"><span class="mono">when(x.m()).thenReturn(v)</span></td><td class="v1">«Cuando se llame a x.m(), devuelve v»</td></tr><tr><td class="v2"><span class="mono">when(x.m()).thenThrow(e)</span></td><td class="v1">«Cuando se llame, lanza e»: provoca fallos</td></tr><tr><td class="v2"><span class="mono">verify(x).m(a)</span></td><td class="v1">Comprueba que se llamó a m(a)</td></tr><tr><td class="v2"><span class="mono">any() / eq(v)</span></td><td class="v1">Cualquier valor / este valor exacto</td></tr></table>
+  <div class="nota">Referencia completa: <a href="guia-anotaciones.html">guía de anotaciones</a>.</div>
+</section>
+<section>
   <h2><span class="n">8</span>Qué se lleva cada rol</h2>
   <div class="roles">
     <div class="rol r-dev"><h3><span class="tag t-dev">Dev</span></h3><ul><li>Elige entre mock, fake y dependencia real según el caso.</li><li>Inyecta dependencias por constructor y un <span class="mono">Clock</span>.</li><li>Prueba el fallo, no solo el camino feliz.</li></ul></div>

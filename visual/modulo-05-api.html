@@ -142,6 +142,21 @@ expect(incumplimientos(<span class="s">'pedido'</span>, r.json)).toEqual([]);</p
 </section>
 
 <section>
+  <h2><span class="n">★</span>Cómo se lee una prueba de REST Assured</h2>
+  <p class="lead">Se escribe como una frase: <b>dado</b> esto, <b>cuando</b> hago esto, <b>entonces</b> espero esto.</p>
+<pre><span class="k">given</span>()                                      <span class="c">// dado: cómo es la petición</span>
+    .auth().preemptive().basic(<span class="s">"ana"</span>, <span class="s">"ana123"</span>)
+    .contentType(ContentType.JSON)
+    .body(cuerpo)
+<span class="k">.when</span>()                                       <span class="c">// cuando: la acción</span>
+    .post(<span class="s">"/api/pedidos"</span>)
+<span class="k">.then</span>()                                       <span class="c">// entonces: lo que debe cumplirse</span>
+    .statusCode(201)
+    .header(<span class="s">"Location"</span>, notNullValue());</pre>
+  <p>Para usar un valor de la respuesta en el paso siguiente: <span class="mono">.extract().jsonPath().getLong("id")</span>. Para diagnosticar: <span class="mono">.log().ifValidationFails()</span>.</p>
+  <div class="nota">Referencia completa: <a href="guia-anotaciones.html">guía de anotaciones</a>.</div>
+</section>
+<section>
   <h2><span class="n">9</span>Qué se lleva cada rol</h2>
   <div class="roles">
     <div class="rol r-dev"><h3><span class="tag t-dev">Dev</span></h3><ul><li>Valida contra el esquema, no campo a campo.</li><li>Escribe un cliente de API reutilizable.</li><li>Prueba errores del framework y asignación masiva.</li></ul></div>

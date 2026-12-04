@@ -69,6 +69,34 @@ innecesaria o de que el código no recorre el camino que crees.
 **Matchers.** Si usas un matcher (`any()`, `eq()`) en un argumento, todos los argumentos de esa llamada
 deben usar matchers: `cobrar(eq(1L), any())`.
 
+### 3.1 Qué es cada pieza de Mockito
+
+Si es tu primera vez con Mockito, estas son las piezas que aparecen en el ejemplo y en los ejercicios.
+
+| Pieza | Qué hace | Ejemplo |
+|---|---|---|
+| `@ExtendWith(MockitoExtension.class)` | Una **extensión** es un complemento de JUnit. Esta activa Mockito: crea los mocks antes de cada prueba, los limpia después y avisa de los stubs sin usar | Va sobre la clase de prueba |
+| `@Mock` | Crea un **doble falso** de una interfaz o clase. Por defecto no hace nada: devuelve `null`, `0`, `false` o una lista vacía | `@Mock PasarelaPago pasarela;` |
+| `@InjectMocks` | Crea el objeto que se prueba y le pasa los `@Mock` por el constructor. Es opcional. **En el curso lo construimos a mano** (`new PedidoService(...)`) para que se vea qué recibe | `@InjectMocks PedidoService servicio;` |
+| `@Spy` | Envuelve un objeto **real**: ejecuta su código, pero deja registrar y cambiar llamadas sueltas. No se usa en los ejercicios | `@Spy List<String> lista = new ArrayList<>();` |
+| `@Captor` / `ArgumentCaptor` | Guarda el argumento con que se llamó al doble para poder examinarlo después | `captor.getValue()` |
+| `when(x.m()).thenReturn(v)` | Se lee: «**cuando** se llame a `x.m()`, **devuelve** `v`». Es el *stub* | `when(pasarela.cobrar(1L, importe)).thenReturn(APROBADO)` |
+| `when(x.m()).thenThrow(e)` | «Cuando se llame, **lanza** esta excepción». Sirve para provocar fallos | `thenThrow(new PasarelaNoDisponibleException())` |
+| `doThrow(e).when(x).m()` | Lo mismo para métodos `void`, que no devuelven nada que poner dentro de `when` | `doThrow(...).when(notificador).pedidoPagado(p)` |
+| `verify(x).m(a)` | Comprueba que se llamó a `m(a)` **una vez** | `verify(notificador).pedidoPagado(pedido)` |
+| `verify(x, times(2))` / `never()` | Comprueba cuántas veces: exactamente dos / ninguna | `verify(notificador, never()).pedidoPagado(any())` |
+| `any()` / `eq(v)` | **Matchers**: «cualquier valor» o «exactamente este valor» en un argumento | `cobrar(eq(1L), any())` |
+| `verifyNoInteractions(x)` | Comprueba que no se tocó el doble en absoluto | Tras un error de validación, la pasarela no se llama |
+
+En TypeScript no hay anotaciones: `vi.fn()` crea una función falsa y se la pasas al objeto que pruebas
+(`import { vi } from 'vitest'`). La tabla del apartado 3 muestra las equivalencias.
+
+**Lo que ocurre en una prueba, paso a paso:**
+1. `@ExtendWith` + `@Mock`: Mockito crea `pasarela`, `repositorio` y `notificador` falsos.
+2. `when(...).thenReturn(...)`: **preparas** lo que responderán (stub).
+3. Llamas al método que pruebas (`servicio.pagar(...)`).
+4. `verify(...)`: **compruebas** lo que tu código hizo con ellos (mock) y, sobre todo, `assertEquals` del resultado.
+
 ## 4. Fakes: la alternativa a los mocks
 
 Un fake implementa de verdad el comportamiento, de forma simple:

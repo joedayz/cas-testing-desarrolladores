@@ -150,3 +150,30 @@ Con `plantillas/matriz-trazabilidad.csv` como plantilla y **tus** pruebas de los
    cuáles añadir y por qué.
 4. Automatiza un escenario con la precondición preparada por la API.
 5. Ejecútalo 10 veces. Si falla alguna, aplica el diagnóstico de la sección 8.
+
+---
+
+## Ejercicio 07-I (extra, 45 min). Escenarios en Gherkin con Cucumber (solo Java)
+Archivos: `java/ejercicios/src/test/resources/features/pedidos.feature` y `java/ejercicios/src/test/java/es/curso/ejercicios/m07/cucumber/`
+(`Ejercicio07I_CucumberTest.java` y `PasosTienda.java`). Antes, lee la sección 10 de `teoria.md`.
+Esta clase no corre con un `mvn test` normal: se ejecuta pidiéndola por nombre (informe en `ejercicios/target/cucumber/informe.html`):
+```bash
+mvn -pl ejercicios test -Dexcluded.groups=contenedores,defecto-conocido -Dtest=Ejercicio07I_CucumberTest
+```
+Los pasos llaman a la API (`TiendaApi`, módulo 05), no al navegador.
+
+**Parte A (escenarios, 15 min).** Con los pasos que ya existen, añade al `.feature` estos tres escenarios. Redáctalos en español,
+con valores concretos:
+1. Pagar un pedido que ya está pagado devuelve 409 y el pedido sigue `PAGADO`.
+2. Un cliente no puede ver el pedido de otro cliente: devuelve 403.
+3. Un pedido que no se ha pagado no se puede enviar (lo intenta el administrador): devuelve 409 y el pedido sigue `CREADO`.
+
+**Parte B (pasos, 15 min).** El escenario del pedido habitual falla con `PendingException`. Implementa en `PasosTienda.java` los
+pasos `el envío es {importe}` y `el total es {importe}`, copiando el patrón de `el descuento es {importe}`. Ejecuta de nuevo.
+
+**Parte C (esquema, 10 min).** Convierte en un **Esquema del escenario** con tabla de **Ejemplos** la comprobación de quién puede
+enviar un pedido ya pagado: `ana` y `luis` reciben 403 y el pedido sigue `PAGADO`; `admin` recibe 200 y el pedido pasa a `ENVIADO`.
+
+**Parte D (reflexión, 5 min).** ¿Qué escenario de tu proyecto leería alguien de negocio o QA y te diría «esto no es lo que
+pedimos»? ¿Qué escenario **no** merece estar en Gherkin?
+

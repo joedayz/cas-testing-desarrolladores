@@ -50,6 +50,78 @@ Reglas:
 - El **nombre** describe el comportamiento: `rechazaUnidadesNoPositivas`, no `test1`.
 - Una prueba que falla debe explicar sola qué comportamiento se rompió.
 
+### 2.1 Anatomía de una clase de prueba: las anotaciones de JUnit 5
+
+Una **anotación** (`@Algo`) es una marca que se escribe sobre una clase o un método. No ejecuta nada por sí sola: le dice a una
+herramienta (aquí JUnit) qué hacer con ese código. JUnit recorre las clases, busca los métodos marcados y los ejecuta.
+
+```java
+@DisplayName("Carrito de la compra")                 // nombre legible de la clase en el informe
+class CarritoTest {
+
+    private Carrito carrito;                          // dato que usan varias pruebas
+
+    @BeforeEach                                       // se ejecuta ANTES de cada prueba
+    void prepararCarritoVacio() {
+        carrito = new Carrito();                      // objeto nuevo en cada prueba: no hay residuos entre ellas
+    }
+
+    @Test                                             // esto es una prueba
+    @DisplayName("Un carrito nuevo está vacío")
+    void carritoNuevoEstaVacio() {
+        assertEquals(0, carrito.unidades());
+    }
+
+    @Test
+    @DisplayName("Añadir dos unidades suma dos")
+    void anadirDosUnidades() {
+        carrito.anadir("Teclado", 2);
+        assertEquals(2, carrito.unidades());
+    }
+}
+```
+
+| Anotación (JUnit 5) | Qué hace | Cuándo la usas | Equivalente en Vitest |
+|---|---|---|---|
+| `@Test` | Marca un método como prueba | Siempre. Sin ella el método no se ejecuta | `it('...', () => {})` o `test(...)` |
+| `@DisplayName("...")` | Pone un nombre legible (con espacios y tildes) en el informe | Cuando el nombre del método no basta | El texto de `it('...')` |
+| `@BeforeEach` | Se ejecuta **antes de cada** prueba | Crear objetos nuevos y dejar el estado conocido | `beforeEach(() => {})` |
+| `@AfterEach` | Se ejecuta **después de cada** prueba | Cerrar recursos o limpiar | `afterEach(() => {})` |
+| `@BeforeAll` / `@AfterAll` | Se ejecutan **una vez** para toda la clase. El método debe ser `static` | Arrancar algo caro y compartido (un navegador) | `beforeAll` / `afterAll` |
+| `@ParameterizedTest` | Marca una prueba que se repite con varios datos (**sustituye** a `@Test`, no se ponen las dos) | Una tabla de datos (sección 4) | `it.each([...])` |
+| `@Disabled("motivo")` | Salta la prueba o la clase | En el curso, ejercicios por empezar. En un proyecto, solo temporal y con motivo | `it.skip` / `describe.skip` |
+| `@Tag("nombre")` | Etiqueta para ejecutar o excluir grupos | Las pruebas de contenedores llevan `@Tag("contenedores")` y no corren por defecto | Carpetas y ficheros de configuración |
+| `@Nested` | Agrupa pruebas en una clase interna | Separar situaciones («carrito vacío», «carrito con productos») | `describe('...', () => {})` |
+| `@TestMethodOrder` + `@Order` | Fijan el orden de ejecución | Casi nunca: las pruebas deben ser independientes. En el curso, en un recorrido paso a paso | No se usa |
+
+**Ciclo de vida.** JUnit crea **una instancia nueva de la clase por cada prueba**. Por eso los campos no se comparten entre pruebas
+(es la base del aislamiento) y por eso `@BeforeEach` puede dejar todo preparado sin que nadie arrastre datos de la prueba anterior.
+
+```
+@BeforeAll  (una vez)
+   ├─ @BeforeEach → @Test → @AfterEach     (prueba 1)
+   ├─ @BeforeEach → @Test → @AfterEach     (prueba 2)
+   └─ ...
+@AfterAll   (una vez)
+```
+
+Las comprobaciones vienen de `org.junit.jupiter.api.Assertions`. Se suelen importar de forma estática
+(`import static org.junit.jupiter.api.Assertions.assertEquals;`) para escribir `assertEquals(...)` a secas.
+
+| Aserción (JUnit) | Qué comprueba | Equivalente en Vitest |
+|---|---|---|
+| `assertEquals(esperado, real)` | Que sean iguales. **Primero el esperado, después el real** | `expect(real).toBe(esperado)` / `toEqual` |
+| `assertTrue(c)` / `assertFalse(c)` | Que la condición sea verdadera o falsa | `expect(c).toBe(true)` |
+| `assertNull(x)` / `assertNotNull(x)` | Nulo o no nulo | `toBeNull()` / `not.toBeNull()` |
+| `assertThrows(Tipo.class, () -> codigo)` | Que el código lance esa excepción. Devuelve la excepción para mirar su mensaje | `expect(() => codigo()).toThrow()` |
+| `assertAll(...)` | Varias comprobaciones: se ejecutan todas aunque falle una | Varios `expect` (se detiene en el primero) |
+
+En TypeScript no hay anotaciones: `describe`, `it`, `beforeEach` y `expect` se importan de `vitest`
+(`import { describe, it, expect, beforeEach } from 'vitest'`).
+
+Si un compañero no conoce alguna, la guía completa de anotaciones del curso (JUnit, Mockito, Spring, Testcontainers) está en
+[`docs/guia-anotaciones.md`](../../docs/guia-anotaciones.md) y en `visual/guia-anotaciones.html`.
+
 ## 3. Selección de casos, datos y aserciones
 
 ### Casos
@@ -86,6 +158,9 @@ void porcentaje(TipoCliente tipo, int unidades, int esperado) { ... }
 ```ts
 it.each([['ESTANDAR', 9, 0], ['ESTANDAR', 10, 5]])('%s con %i -> %i%%', (tipo, u, esperado) => { ... });
 ```
+
+Cada fila de `@CsvSource` es una ejecución distinta de la prueba. JUnit convierte el texto de cada columna al tipo del
+parámetro del método (`int`, `String`, un `enum`...), por eso `"PREMIUM, 50, 15"` llega como `(TipoCliente.PREMIUM, 50, 15)`.
 
 | Fuente (JUnit 5) | Úsala cuando |
 |---|---|

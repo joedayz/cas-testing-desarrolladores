@@ -115,6 +115,14 @@ Ideas clave:
 - **Cerrar siempre** el navegador (`driver.quit()` en `@AfterEach`). Un navegador huérfano consume memoria y bloquea el pipeline.
 - **Captura de pantalla al fallar.** Una imagen del momento del fallo vale más que un mensaje. El curso la guarda en `target/capturas`.
 
+Anotaciones que aparecen en `UiBase` y en las pruebas de navegador:
+
+| Anotación | Qué hace aquí |
+|---|---|
+| `@BeforeEach` / `@AfterEach` | Abre un navegador nuevo antes de cada prueba y lo cierra después, aunque la prueba falle |
+| `@Tag("ui")` | Etiqueta las pruebas de navegador para poder excluirlas (`-Dexcluded.groups=ui`) cuando no hay Chrome |
+| `@RegisterExtension` | Registra `CapturaAlFallar`, una extensión que hace una captura de pantalla cuando la prueba falla |
+
 ## 6. El patrón Page Object
 
 Un **Page Object** encapsula una pantalla: sus localizadores, sus acciones y sus esperas.
@@ -179,6 +187,46 @@ La exploración con navegador encuentra defectos que ninguna prueba de API ve. E
 (ejercicio 07-F): uno de **seguridad** (el navegador ejecuta como código lo que el usuario escribió como texto) y otro de
 **usabilidad** (un login incorrecto deja la pantalla sin respuesta). Ambos se descubren **usando** la pantalla; por eso las
 pruebas exploratorias manuales siguen teniendo valor aunque haya automatización.
+
+## 10. BDD y Cucumber (opcional, ejercicio 07-I)
+
+**BDD** (*Behaviour-Driven Development*) es una forma de trabajar: negocio, QA y desarrollo escriben **juntos** ejemplos del
+comportamiento esperado, y esos ejemplos se convierten en pruebas. **Cucumber** es la herramienta que ejecuta esos ejemplos.
+
+Retoma el formato Dado / Cuando / Entonces del módulo 01, pero ahora **se ejecuta**:
+
+```gherkin
+# language: es
+Característica: Ciclo de vida de un pedido
+
+  Escenario: Pagar dos veces no cobra dos veces
+    Dado que existe un pedido de ana en estado PAGADO
+    Cuando "ana" intenta pagar el pedido
+    Entonces la respuesta es 409
+```
+
+Dos ficheros, dos personas:
+
+| Pieza | Quién la escribe | Qué contiene |
+|---|---|---|
+| `pedidos.feature` | QA, negocio, líder técnico, dev | Los escenarios, en lenguaje natural |
+| `PasosTienda.java` (*step definitions*) | Dev | Cada frase conectada con código: `@Dado`, `@Cuando`, `@Entonces` |
+| `Ejercicio07I_CucumberTest.java` (suite) | Dev, una sola vez | Le dice a JUnit dónde están los `.feature` y los pasos |
+
+Cómo se conectan: la frase `"ana" intenta pagar el pedido` encaja con el paso
+`@Cuando("{string} intenta {word} el pedido")`. Lo que está entre llaves (`{string}`, `{int}`, `{word}`) son **parámetros**
+que Cucumber extrae de la frase y entrega al método.
+
+En el curso los pasos llaman a la API (`TiendaApi`, módulo 05), no al navegador: es más rápido y estable. El informe queda en
+`target/cucumber/informe.html`.
+
+| Cuándo sirve | Cuándo no |
+|---|---|
+| Hay alguien de negocio o QA que **lee y revisa** los escenarios | Solo los lee quien programa: es una capa extra sin beneficio |
+| Los escenarios son pocos, claros y de comportamiento | Se usa para probar detalles técnicos o miles de combinaciones de datos |
+| Quieres una documentación viva que no se desactualiza | Nadie mantiene los pasos y se acumulan frases casi iguales |
+
+Una regla útil: los escenarios hablan del **negocio** («el pedido queda pagado»), no de la interfaz («pulso el botón azul»).
 
 ## Errores frecuentes
 

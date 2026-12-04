@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guía de anotaciones (visual)</title>
+<link rel="stylesheet" href="estilo.css">
+<style>
+table.h{border-collapse:collapse;width:100%;font-size:.92rem}
+table.h th,table.h td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+table.h th{background:#eef2fb}
+table.h td:first-child{white-space:nowrap;font-family:Consolas,"SF Mono",Menlo,monospace;font-weight:700;color:#8a3b00;background:#fffaf3}
+.anota{display:grid;grid-template-columns:minmax(260px,1fr) minmax(260px,1fr);gap:14px}
+@media(max-width:760px){.anota{grid-template-columns:1fr}}
+.note-list div{margin:6px 0;padding:6px 10px;border-left:4px solid var(--azul);background:#f3f7ff;border-radius:0 8px 8px 0;font-size:.92rem}
+.note-list b{font-family:Consolas,"SF Mono",Menlo,monospace}
+</style>
+</head>
+<body>
+<nav class="top"><a href="index.html">← Todas las infografías</a></nav>
+<header class="hero"><div class="wrap">
+  <small>Para devs · Referencia rápida</small>
+  <h1>Guía de anotaciones y piezas de las herramientas</h1>
+  <p>Qué significa <code style="background:#ffffff33;color:#fff">@Test</code>, <code style="background:#ffffff33;color:#fff">@BeforeEach</code>, <code style="background:#ffffff33;color:#fff">@Mock</code> y el resto. Para no asumir que todo el mundo las conoce.</p>
+</div></header>
+<main>
+
+<section>
+  <h2><span class="n">1</span>¿Qué es una anotación?</h2>
+  <p class="lead">Una marca <b>@Algo</b> que se escribe sobre una clase o un método. No ejecuta nada por sí sola: le dice a una herramienta qué hacer con ese código.</p>
+  <div class="anota">
+<pre><span class="k">@DisplayName</span>(<span class="s">"Carrito de la compra"</span>)
+class CarritoTest {
+
+    Carrito carrito;
+
+    <span class="k">@BeforeEach</span>
+    void preparar() {
+        carrito = new Carrito();
+    }
+
+    <span class="k">@Test</span>
+    <span class="k">@DisplayName</span>(<span class="s">"Un carrito nuevo está vacío"</span>)
+    void vacio() {
+        assertEquals(0, carrito.unidades());
+    }
+}</pre>
+    <div class="note-list">
+      <div><b>@DisplayName</b> da un nombre legible a la clase y a cada prueba en el informe.</div>
+      <div><b>@BeforeEach</b> corre antes de <u>cada</u> prueba: deja un carrito nuevo, sin residuos de la anterior.</div>
+      <div><b>@Test</b> marca el método como prueba. Sin esto, JUnit lo ignora.</div>
+      <div><b>assertEquals(esperado, real)</b> comprueba. Primero el esperado.</div>
+      <div>JUnit crea una instancia <b>nueva</b> de la clase por cada prueba: los campos no se comparten.</div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">2</span>El ciclo de vida de una clase de prueba</h2>
+  <div class="flow">
+    <div class="step" style="background:var(--violeta)"><b>@BeforeAll</b><span>Una vez, al principio. Método <code style="color:#1d2433">static</code>.</span></div>
+    <div class="step" style="background:var(--azul)"><b>@BeforeEach</b><span>Antes de cada prueba.</span></div>
+    <div class="step" style="background:var(--verde)"><b>@Test</b><span>La prueba.</span></div>
+    <div class="step" style="background:var(--ambar)"><b>@AfterEach</b><span>Después de cada prueba, aunque falle.</span></div>
+    <div class="step" style="background:var(--gris)"><b>@AfterAll</b><span>Una vez, al final.</span></div>
+  </div>
+  <div class="nota">Las tres del medio se repiten por cada prueba. La primera y la última, una sola vez por clase.</div>
+</section>
+
+<section>
+  <h2><span class="n">3</span>JUnit 5</h2>
+  <table class="h">
+    <tr><th>Anotación</th><th>Qué hace</th><th>Vitest</th></tr>
+    <tr><td>@Test</td><td>Marca un método como prueba</td><td><code>it('...')</code></td></tr>
+    <tr><td>@DisplayName</td><td>Nombre legible en el informe</td><td>el texto de <code>it</code></td></tr>
+    <tr><td>@BeforeEach / @AfterEach</td><td>Antes / después de cada prueba</td><td><code>beforeEach</code> / <code>afterEach</code></td></tr>
+    <tr><td>@BeforeAll / @AfterAll</td><td>Una vez por clase (método <code>static</code>)</td><td><code>beforeAll</code> / <code>afterAll</code></td></tr>
+    <tr><td>@ParameterizedTest</td><td>Repite la prueba con varios datos. <b>Sustituye</b> a <code>@Test</code></td><td><code>it.each([...])</code></td></tr>
+    <tr><td>@CsvSource</td><td>Datos en filas; cada fila es una ejecución</td><td>el array de <code>it.each</code></td></tr>
+    <tr><td>@ValueSource · @EnumSource · @MethodSource</td><td>Un valor simple · todos los valores de un enum · datos de un método</td><td>—</td></tr>
+    <tr><td>@Disabled("motivo")</td><td>Salta la prueba (en los ejercicios, quítala al empezar)</td><td><code>it.skip</code></td></tr>
+    <tr><td>@Tag("nombre")</td><td>Etiqueta para incluir o excluir grupos (<code>contenedores</code>, <code>ui</code>)</td><td>configuración</td></tr>
+    <tr><td>@Nested</td><td>Agrupa pruebas en una clase interna</td><td><code>describe</code></td></tr>
+    <tr><td>@ExtendWith · @RegisterExtension</td><td>Añaden un complemento (extensión) a JUnit</td><td>—</td></tr>
+  </table>
+  <div class="grid g3" style="margin-top:12px">
+    <div class="card"><h3>assertEquals(esperado, real)</h3><p>Igualdad. <b>El esperado va primero.</b></p></div>
+    <div class="card"><h3>assertThrows(Tipo.class, () → código)</h3><p>Que se lance esa excepción. Devuelve la excepción para leer su mensaje.</p></div>
+    <div class="card"><h3>assertAll(...)</h3><p>Varias comprobaciones: se ejecutan todas aunque falle una.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">4</span>Mockito: cómo se lee</h2>
+  <div class="flow">
+    <div class="step" style="background:var(--violeta)"><b>1 · Se crean</b><span><code style="color:#1d2433">@ExtendWith</code> + <code style="color:#1d2433">@Mock</code>: dobles falsos.</span></div>
+    <div class="step" style="background:var(--azul)"><b>2 · Se preparan</b><span><code style="color:#1d2433">when(...).thenReturn(...)</code></span></div>
+    <div class="step" style="background:var(--verde)"><b>3 · Se ejecuta</b><span>Llamas a lo que pruebas.</span></div>
+    <div class="step" style="background:var(--ambar)"><b>4 · Se comprueba</b><span><code style="color:#1d2433">assertEquals</code> y, si hace falta, <code style="color:#1d2433">verify(...)</code></span></div>
+  </div>
+  <table class="h" style="margin-top:12px">
+    <tr><th>Pieza</th><th>Qué hace</th></tr>
+    <tr><td>@ExtendWith(MockitoExtension.class)</td><td>Activa Mockito en JUnit; avisa de stubs sin usar</td></tr>
+    <tr><td>@Mock</td><td>Doble falso. Por defecto devuelve null, 0, false o vacío</td></tr>
+    <tr><td>@InjectMocks</td><td>Crea el objeto a probar con los mocks. Opcional; en el curso se construye a mano</td></tr>
+    <tr><td>@Spy</td><td>Envuelve un objeto real y deja cambiar llamadas sueltas</td></tr>
+    <tr><td>@Captor</td><td>Captura el argumento con que se llamó</td></tr>
+    <tr><td>when(x.m()).thenReturn(v)</td><td>«Cuando se llame a <code>x.m()</code>, devuelve <code>v</code>»</td></tr>
+    <tr><td>when(x.m()).thenThrow(e)</td><td>«Cuando se llame, lanza <code>e</code>». Para provocar fallos</td></tr>
+    <tr><td>doThrow(e).when(x).m()</td><td>Lo mismo en métodos <code>void</code></td></tr>
+    <tr><td>verify(x).m(a)</td><td>Se llamó una vez a <code>m(a)</code></td></tr>
+    <tr><td>times(n) · never()</td><td>Exactamente <code>n</code> veces · ninguna</td></tr>
+    <tr><td>any() · eq(v)</td><td>Matchers: cualquier valor · este valor. Si uno usa matcher, todos deben usarlos</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2><span class="n">5</span>Spring Boot Test, Testcontainers y WireMock</h2>
+  <table class="h">
+    <tr><th>Anotación</th><th>Qué hace</th></tr>
+    <tr><td>@SpringBootTest</td><td>Arranca toda la aplicación. Con <code>RANDOM_PORT</code>, también un servidor en un puerto libre</td></tr>
+    <tr><td>@LocalServerPort</td><td>Inyecta el puerto elegido</td></tr>
+    <tr><td>@Autowired</td><td>Spring entrega el objeto que necesita el campo</td></tr>
+    <tr><td>@DataJpaTest</td><td>Solo la capa de persistencia con H2; revierte cada prueba. Más rápido</td></tr>
+    <tr><td>@Transactional</td><td>La prueba corre en una transacción que se deshace</td></tr>
+    <tr><td>@AutoConfigureTestDatabase(replace = NONE)</td><td>No cambies mi base por H2: usa la configurada</td></tr>
+    <tr><td>@Testcontainers + @Container</td><td>JUnit arranca y destruye el contenedor</td></tr>
+    <tr><td>@ServiceConnection</td><td>Spring conecta la aplicación al contenedor sin escribir URL</td></tr>
+    <tr><td>@DynamicPropertySource</td><td>Fija propiedades al arrancar (por ejemplo, un puerto aleatorio)</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2><span class="n">6</span>REST Assured y Cucumber</h2>
+  <div class="grid g2">
+    <div class="card"><h3>REST Assured: dado · cuando · entonces</h3>
+<pre style="font-size:.82rem"><span class="k">given</span>()  <span class="c">// cómo es la petición</span>
+  .auth().preemptive().basic(...)
+  .body(cuerpo)
+<span class="k">.when</span>()   <span class="c">// la acción</span>
+  .post(<span class="s">"/api/pedidos"</span>)
+<span class="k">.then</span>()   <span class="c">// lo que debe cumplirse</span>
+  .statusCode(201)</pre></div>
+    <div class="card"><h3>Cucumber: frases conectadas con código</h3>
+<pre style="font-size:.82rem"><span class="c"># pedidos.feature</span>
+Cuando "ana" intenta pagar el pedido
+
+<span class="c">// PasosTienda.java</span>
+<span class="k">@Cuando</span>(<span class="s">"{string} intenta {word} el pedido"</span>)
+void intenta(String usuario, String accion)</pre>
+      <p><span class="mono">{string}</span> <span class="mono">{int}</span> <span class="mono">{word}</span> son parámetros que se extraen de la frase.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">7</span>Para el resto del grupo</h2>
+  <div class="roles">
+    <div class="rol r-qa"><h3><span class="tag t-qa">QA</span></h3><ul><li>Con esta lista puedes leer una prueba aunque no la escribas.</li><li><span class="mono">@Tag</span> y <span class="mono">@Disabled</span> explican por qué una prueba no corre.</li></ul></div>
+    <div class="rol r-lider"><h3><span class="tag t-lider">Líder técnico</span></h3><ul><li>Útil como material de apoyo para el equipo.</li><li>Revisa que las etiquetas (<span class="mono">@Tag</span>) reflejen lo que corre en cada etapa.</li></ul></div>
+    <div class="rol r-manager"><h3><span class="tag t-manager">Manager</span></h3><ul><li>No necesitas memorizarlo: sirve para entender qué hace cada pieza.</li></ul></div>
+  </div>
+</section>
+
+</main>
+<footer>Curso «Testing y Calidad de Software para Desarrolladores» · Guía de anotaciones · Versión completa en <code>docs/guia-anotaciones.md</code></footer>
+</body>
+</html>

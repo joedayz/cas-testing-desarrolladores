@@ -123,6 +123,11 @@
 </section>
 
 <section>
+  <h2><span class="n">★</span>Las anotaciones de Spring, Testcontainers y WireMock</h2>
+<table class="m" style="font-size:.9rem"><tr><th>Anotación</th><th>Qué hace</th></tr><tr><td class="v2"><span class="mono">@SpringBootTest</span></td><td class="v1">Arranca toda la aplicación (con RANDOM_PORT, también un servidor en un puerto libre)</td></tr><tr><td class="v2"><span class="mono">@DataJpaTest</span></td><td class="v1">Solo la capa de persistencia con H2; revierte cada prueba</td></tr><tr><td class="v2"><span class="mono">@Autowired</span></td><td class="v1">Spring entrega el objeto que necesita el campo</td></tr><tr><td class="v2"><span class="mono">@Transactional</span></td><td class="v1">La prueba corre en una transacción que se deshace</td></tr><tr><td class="v2"><span class="mono">@Testcontainers + @Container</span></td><td class="v1">JUnit arranca y destruye el contenedor</td></tr><tr><td class="v2"><span class="mono">@ServiceConnection</span></td><td class="v1">Spring conecta la aplicación al contenedor sin escribir URL</td></tr><tr><td class="v2"><span class="mono">@DynamicPropertySource</span></td><td class="v1">Fija propiedades al arrancar, por ejemplo un puerto aleatorio</td></tr></table>
+  <div class="nota">Referencia completa: <a href="guia-anotaciones.html">guía de anotaciones</a>.</div>
+</section>
+<section>
   <h2><span class="n">9</span>Qué se lleva cada rol</h2>
   <div class="roles">
     <div class="rol r-dev"><h3><span class="tag t-dev">Dev</span></h3><ul><li>Prueba el mapeo y el SQL con base real.</li><li>Conoce las cuatro trampas de JPA.</li><li>Usa puertos aleatorios y datos propios por prueba.</li></ul></div>
