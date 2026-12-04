@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mapa de herramientas para devs (visual)</title>
+<link rel="stylesheet" href="estilo.css">
+<style>
+table.h{border-collapse:collapse;width:100%;font-size:.92rem}
+table.h th,table.h td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+table.h th{background:#eef2fb}
+table.h td.cap{font-weight:700;background:#fbfcff;white-space:nowrap}
+.j{color:#b4531a;font-weight:700}.t{color:#1c6fb8;font-weight:700}
+</style>
+</head>
+<body>
+<nav class="top"><a href="index.html">← Todas las infografías</a></nav>
+<header class="hero"><div class="wrap">
+  <small>Para devs · Guía transversal</small>
+  <h1>Mapa de herramientas de pruebas automatizadas</h1>
+  <p>Qué herramienta usar en cada capa, en la pista Java y en la pista TypeScript, y los comandos para ejecutarlas en el curso.</p>
+</div></header>
+<main>
+
+<section>
+  <h2><span class="n">1</span>Una herramienta por capa</h2>
+  <p class="lead">Cada fila es una capa de la pirámide. La columna de la derecha dice <b>cuándo</b> acudir a ella.</p>
+  <table class="h">
+    <tr><th>Capa</th><th><span class="j">Java</span></th><th><span class="t">TypeScript</span></th><th>Módulo · cuándo</th></tr>
+    <tr><td class="cap">Prueba unitaria</td><td>JUnit 5 (<code>@Test</code>, <code>@ParameterizedTest</code>)</td><td>Vitest (<code>it</code>, <code>it.each</code>)</td><td>02 · cada cambio, milisegundos</td></tr>
+    <tr><td class="cap">Dobles de prueba</td><td>Mockito (<code>@Mock</code>, <code>when</code>, <code>verify</code>) y fakes propios</td><td><code>vi.fn()</code> y fakes propios</td><td>03 · aislar fronteras</td></tr>
+    <tr><td class="cap">Base de datos</td><td><code>@DataJpaTest</code> con H2; PostgreSQL real con Testcontainers</td><td>Testcontainers (<code>@testcontainers/postgresql</code>) con <code>pg</code></td><td>04 · mapeo y SQL</td></tr>
+    <tr><td class="cap">Servicio externo (HTTP)</td><td>WireMock 3.9</td><td>Servidor HTTP falso (puerto aleatorio)</td><td>04 · contrato, errores, timeouts</td></tr>
+    <tr><td class="cap">API y contrato</td><td>REST Assured 5.5 + validador de esquemas JSON</td><td><code>fetch</code> + Vitest + Ajv</td><td>05 · el mejor retorno</td></tr>
+    <tr><td class="cap">Navegador (E2E)</td><td>Selenium (Java)</td><td>selenium-webdriver</td><td>07 · pocos recorridos clave</td></tr>
+    <tr><td class="cap">Rendimiento</td><td colspan="2" style="text-align:center">Apache JMeter (plan <code>.jmx</code>, mismo para ambas pistas)</td><td>06 · carga sobre la API</td></tr>
+    <tr><td class="cap">Cobertura</td><td>JaCoCo</td><td><code>@vitest/coverage-v8</code></td><td>08 · qué no se ejecuta</td></tr>
+    <tr><td class="cap">Mutación</td><td>Pitest</td><td>Stryker</td><td>08 · ¿las pruebas detectan defectos?</td></tr>
+    <tr><td class="cap">Calidad estática</td><td colspan="2" style="text-align:center">SonarQube (en contenedor) con puerta de calidad</td><td>08 · deuda, seguridad, duplicación</td></tr>
+    <tr><td class="cap">Integración continua</td><td colspan="2" style="text-align:center">Jenkins</td><td>09 · regresión automática</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2><span class="n">2</span>¿Qué herramienta me toca?</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Mi duda es de una <u>regla de negocio</u></h3><p>Unitaria con tabla parametrizada. Si necesita una dependencia, un doble (módulo 03).</p></div>
+    <div class="card"><h3>Mi duda es de <u>SQL, mapeo o serialización</u></h3><p>Integración con base real. H2 en cada commit, PostgreSQL antes de integrar.</p></div>
+    <div class="card"><h3>Mi duda es de un <u>servicio externo</u></h3><p>Servidor HTTP falso (WireMock). Cubre el error 5xx, la respuesta mal formada y el timeout.</p></div>
+    <div class="card"><h3>Mi duda es del <u>contrato público</u></h3><p>Prueba de API contra un esquema JSON, incluidos errores y seguridad.</p></div>
+    <div class="card"><h3>Mi duda es de <u>lo que ve el usuario</u></h3><p>Selenium, con un solo recorrido clave. Lo demás va por API.</p></div>
+    <div class="card"><h3>Mi duda es de la <u>calidad de las propias pruebas</u></h3><p>Cobertura para ver lo que no se ejecuta. Mutación para ver lo que no se comprueba.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">3</span>Chuleta de comandos del curso</h2>
+  <p class="lead">Desde la carpeta <code>java/</code> o <code>ts/</code> del repositorio.</p>
+  <div class="grid g2">
+    <div>
+      <h3><span class="j">Java</span> · Maven (JDK 21)</h3>
+<pre><span class="c"># una clase de ejercicio</span>
+mvn -pl ejercicios test -Dtest=Ejercicio02A*
+
+<span class="c"># todo el módulo de ejercicios</span>
+mvn -pl ejercicios test</pre>
+    </div>
+    <div>
+      <h3><span class="t">TypeScript</span> · npm</h3>
+<pre>npm run test:ejercicios   <span class="c"># unitarias de ejercicios</span>
+npm run test:api:ejercicios   <span class="c"># API (m05)</span>
+npm run test:ui:ejercicios    <span class="c"># navegador (m07)</span>
+npm run test:watch            <span class="c"># modo vigilante</span>
+npm run test:cobertura        <span class="c"># cobertura V8</span>
+npm run mutacion              <span class="c"># Stryker</span></pre>
+    </div>
+  </div>
+  <div class="nota"><b>Contenedores (módulo 04):</b> las pruebas con PostgreSQL llevan la etiqueta <code>contenedores</code> y no corren por defecto. Con Podman, carga antes el entorno con <code>source scripts/podman-env.sh</code> (en Windows, <code>podman-env.ps1</code>). Con Docker no hace falta. Detalle en <code>docs/contenedores-podman.md</code>.</div>
+</section>
+
+<section>
+  <h2><span class="n">4</span>El flujo de trabajo del dev en una imagen</h2>
+  <div class="flow">
+    <div class="step" style="background:var(--verde)"><b>1 · Mientras programo</b><span>Unitarias en modo vigilante (<code style="color:#1d2433">test:watch</code>). Milisegundos.</span></div>
+    <div class="step" style="background:var(--azul)"><b>2 · Antes del commit</b><span>Unitarias + integración con H2 + API.</span></div>
+    <div class="step" style="background:var(--ambar)"><b>3 · Antes de integrar</b><span>PostgreSQL real y cobertura. Revisa lo no ejecutado.</span></div>
+    <div class="step" style="background:var(--violeta)"><b>4 · En el servidor</b><span>Jenkins: humo, regresión, SonarQube. Módulo 09.</span></div>
+  </div>
+  <div class="pregunta"><b>Regla de oro:</b> cada defecto que se encuentra termina en una prueba automática en el nivel más bajo que lo habría detectado.</div>
+</section>
+
+<section>
+  <h2><span class="n">5</span>Para el resto del grupo</h2>
+  <div class="roles">
+    <div class="rol r-manager"><h3><span class="tag t-manager">Manager</span></h3><ul><li>Cada herramienta responde una pregunta distinta. Ninguna las sustituye a todas.</li><li>Tiempo y coste crecen al subir por la tabla.</li></ul></div>
+    <div class="rol r-lider"><h3><span class="tag t-lider">Líder técnico</span></h3><ul><li>Fijar qué corre en cada etapa (commit, integración, servidor).</li><li>Elegir qué se prueba con H2 y qué con motor real.</li></ul></div>
+    <div class="rol r-qa"><h3><span class="tag t-qa">QA</span></h3><ul><li>Las mismas capas sirven para diseñar casos: la tabla dice dónde conviene cada uno.</li><li>Cobertura y mutación para auditar las pruebas del equipo.</li></ul></div>
+  </div>
+</section>
+
+</main>
+<footer>Curso «Testing y Calidad de Software para Desarrolladores» · Guía de herramientas · Se imprime bien (Ctrl+P)</footer>
+</body>
+</html>

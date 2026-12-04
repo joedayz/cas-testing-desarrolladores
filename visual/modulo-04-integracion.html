@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Módulo 04 · Pruebas de integración (visual)</title>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<nav class="top"><a href="index.html">← Todas las infografías</a></nav>
+<header class="hero"><div class="wrap">
+  <small>Módulo 04 · Guía visual</small>
+  <h1>Pruebas de integración</h1>
+  <p>Comprobar que las piezas reales funcionan juntas: base de datos, servicios externos y contenedores, con datos repetibles.</p>
+</div></header>
+<main>
+
+<section>
+  <h2><span class="n">1</span>Qué aporta frente a una prueba con mocks</h2>
+  <div class="vs">
+    <div class="mal"><h3>Unitaria con mocks dice…</h3>«Mi lógica es correcta <b>si</b> la dependencia responde lo que supongo.»<br><br><b>Detecta:</b> errores de lógica<br><b>Velocidad:</b> milisegundos<br><b>Cantidad:</b> muchas</div>
+    <div class="bien"><h3>Integración dice…</h3>«La dependencia responde, <b>de verdad</b>, lo que supongo.»<br><br><b>Detecta:</b> SQL, mapeo, serialización, protocolo, configuración<br><b>Velocidad:</b> segundos<br><b>Cantidad:</b> pocas y bien elegidas</div>
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">2</span>¿Merece una prueba de integración?</h2>
+  <p class="lead">Se eligen las <b>fronteras</b> donde algo puede romperse y el coste es alto. Cinco preguntas:</p>
+  <div class="grid g5">
+    <div class="card"><div class="big" style="color:var(--azul)">1</div><p>¿Hay código nuestro que <b>traduce</b> entre dos mundos (objeto↔SQL, objeto↔JSON)?</p></div>
+    <div class="card"><div class="big" style="color:var(--azul)">2</div><p>¿Depende de <b>configuración</b> (conexiones, credenciales, versiones)?</p></div>
+    <div class="card"><div class="big" style="color:var(--azul)">3</div><p>¿<b>Falló</b> alguna vez en producción?</p></div>
+    <div class="card"><div class="big" style="color:var(--azul)">4</div><p>¿Es una dependencia <b>crítica</b> (pagos, identidad)?</p></div>
+    <div class="card"><div class="big" style="color:var(--azul)">5</div><p>¿Un mock <b>no podría reproducir</b> su comportamiento (transacciones, timeouts)?</p></div>
+  </div>
+  <table class="m" style="margin-top:10px;font-size:.9rem">
+    <tr><th>Punto de integración</th><th>Qué se prueba</th><th>Herramienta</th></tr>
+    <tr><td class="v2">Servicio ↔ base de datos</td><td class="v1">Mapeo, consultas, estados persistidos</td><td class="v1"><span class="mono">@DataJpaTest</span> con H2 · PostgreSQL con contenedor</td></tr>
+    <tr><td class="v2">Servicio ↔ pasarela (HTTP)</td><td class="v1">Contrato JSON, errores, timeouts</td><td class="v1">WireMock (Java) · servidor falso (TS)</td></tr>
+    <tr><td class="v2">API + seguridad + servicio + BD</td><td class="v1">Flujo completo</td><td class="v1"><span class="mono">@SpringBootTest</span>, puerto aleatorio</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2><span class="n">3</span>Bases de datos: H2 o motor real</h2>
+  <div class="grid g2">
+    <div class="card" style="border-color:var(--ambar)"><h3>H2 (embebida)</h3><p>⚡ Instantánea · sin requisitos<br>Fidelidad <b>parcial</b>: dialecto y tipos propios<br><b>Cuándo:</b> cada commit; mapeos y consultas simples</p></div>
+    <div class="card" style="border-color:var(--verde)"><h3>PostgreSQL en contenedor</h3><p>🐘 Segundos (la primera vez, la descarga) · requiere Podman o Docker<br>Fidelidad <b>total</b><br><b>Cuándo:</b> antes de integrar; SQL específico, tipos, concurrencia</p></div>
+  </div>
+  <div class="pregunta"><b>Regla:</b> si en producción usas PostgreSQL, al menos una batería debe correr contra PostgreSQL.</div>
+  <div class="card"><h3>Contrato de persistencia compartido</h3><p>Escribe las pruebas una vez como <b>contrato</b> y ejecútalas contra varios motores. En el curso, <span class="mono">PedidoRepositoryContrato</span> corre sobre H2 y sobre PostgreSQL. Si pasa en ambos, el código no depende de un motor.</p></div>
+</section>
+
+<section>
+  <h2><span class="n">4</span>Cuatro trampas que hacen perder horas a los devs</h2>
+  <div class="grid g2">
+    <div class="card" style="border-color:#f3b4b6"><h3>1 · Caché de primer nivel de JPA</h3><p>Guardas y lees en la misma sesión y JPA te devuelve el objeto de memoria sin ir a la base.</p><p><b>Solución:</b> <span class="mono">flush()</span> y <span class="mono">clear()</span> antes de leer.</p></div>
+    <div class="card" style="border-color:#f3b4b6"><h3>2 · Escala de BigDecimal</h3><p>La base puede devolver <span class="mono">61.47</span> o <span class="mono">61.4700</span>.</p><p><b>Solución:</b> compara con <span class="mono">compareTo</span>.</p></div>
+    <div class="card" style="border-color:#f3b4b6"><h3>3 · La transacción de la prueba</h3><p><span class="mono">@DataJpaTest</span> revierte al terminar. Con <span class="mono">@SpringBootTest</span> y servidor real, el servidor corre en <b>otro hilo</b> y no comparte esa transacción.</p><p><b>Solución:</b> limpia a mano.</p></div>
+    <div class="card" style="border-color:#f3b4b6"><h3>4 · <span class="mono">@Transactional</span> en clases abstractas</h3><p>Spring busca la anotación en la clase donde se declara el método de prueba.</p><p><b>Solución:</b> si los métodos están en la clase base, la anotación va ahí.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">5</span>Servicios externos con un servidor falso</h2>
+  <p class="lead">Se levanta un servidor HTTP que habla el protocolo de verdad. Se ejecuta tu cliente completo: serialización, cabeceras, códigos, timeouts.</p>
+<pre>stubFor(post(<span class="s">"/cobros"</span>)
+    .willReturn(aResponse().withStatus(200).withBody(<span class="s">"{\"estado\":\"APROBADO\"}"</span>)));</pre>
+  <table class="m" style="font-size:.9rem">
+    <tr><th>Escenario que siempre hay que cubrir</th><th>Debe ocurrir</th></tr>
+    <tr><td class="v2">Respuesta correcta</td><td class="v1">Se interpreta bien</td></tr>
+    <tr><td class="v2">Rechazo de negocio</td><td class="v1">Se distingue de un fallo técnico</td></tr>
+    <tr><td class="v2">Error 5xx</td><td class="v1">Error controlado de «no disponible»</td></tr>
+    <tr><td class="v2">Respuesta mal formada · valor desconocido</td><td class="v1">Error controlado, no <span class="mono">NullPointerException</span></td></tr>
+    <tr><td class="v2">Respuesta lenta</td><td class="v1">Timeout configurado y respetado</td></tr>
+    <tr><td class="v2">Servicio caído</td><td class="v1">Error controlado, sin colgarse</td></tr>
+    <tr><td class="v2">Cuerpo enviado</td><td class="v1">Cumple el contrato (se verifica la petición)</td></tr>
+  </table>
+  <div class="nota"><b>Puerto aleatorio, siempre.</b> Con un puerto fijo, otra ejecución u otro programa puede estar usándolo. Es una fuente clásica de pruebas que «fallan a veces».</div>
+</section>
+
+<section>
+  <h2><span class="n">6</span>Datos repetibles</h2>
+  <p class="lead">Cada prueba parte de un estado conocido, crea sus propios datos y no deja residuos. Un conjunto bien aislado pasa en <b>cualquier orden</b>.</p>
+  <table class="m" style="font-size:.9rem">
+    <tr><th>Técnica</th><th>Cómo</th><th>Cuándo</th></tr>
+    <tr><td class="v2">Rollback automático</td><td class="v1"><span class="mono">@DataJpaTest</span> / <span class="mono">@Transactional</span></td><td class="v1">La prueba corre en el hilo de la prueba</td></tr>
+    <tr><td class="v2">Limpieza explícita</td><td class="v1"><span class="mono">@BeforeEach deleteAll()</span> / <span class="mono">TRUNCATE</span></td><td class="v1">Servidor real en otro hilo, contenedores compartidos</td></tr>
+    <tr><td class="v2">Contenedor nuevo por clase</td><td class="v1">Testcontainers</td><td class="v1">Aislamiento total, a cambio de más tiempo</td></tr>
+    <tr><td class="v2">Datos únicos</td><td class="v1">Identificadores generados</td><td class="v1">Entornos compartidos donde no se puede limpiar</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2><span class="n">7</span>Contenedores: Podman y Docker</h2>
+  <div class="flow">
+    <div class="step" style="background:var(--azul)"><b>1 · La prueba arranca</b><span>Testcontainers levanta <span class="mono" style="color:#1d2433">PostgreSQLContainer</span>.</span></div>
+    <div class="step" style="background:var(--violeta)"><b>2 · Se conecta sola</b><span><span class="mono" style="color:#1d2433">@ServiceConnection</span> configura la aplicación.</span></div>
+    <div class="step" style="background:var(--verde)"><b>3 · Se ejecutan las pruebas</b><span>Mismo motor que producción.</span></div>
+    <div class="step" style="background:var(--gris)"><b>4 · Se destruye</b><span>Al terminar. Sin residuos.</span></div>
+  </div>
+  <div class="nota"><b>En el curso:</b> las pruebas con contenedores llevan la etiqueta <span class="mono">contenedores</span> y no corren por defecto. Con Podman, antes ejecuta <span class="mono">source scripts/podman-env.sh</span>. Costes: necesita un motor de contenedores, el primer arranque descarga la imagen y suma segundos.</div>
+</section>
+
+<section>
+  <h2><span class="n">8</span>¿Defecto de la aplicación o problema del entorno?</h2>
+  <table class="m" style="font-size:.9rem">
+    <tr><th>Pista</th><th>Defecto de la aplicación</th><th>Problema del entorno</th></tr>
+    <tr><td class="v2">¿Falla siempre igual?</td><td class="v4">Sí, reproducible</td><td class="v3">A veces: hora, máquina, orden</td></tr>
+    <tr><td class="v2">¿Falla en otra máquina limpia?</td><td class="v4">Sí</td><td class="v3">No</td></tr>
+    <tr><td class="v2">Mensaje</td><td class="v4">Valor distinto, excepción de tu código</td><td class="v3"><span class="mono">Connection refused</span>, timeout, puerto en uso</td></tr>
+    <tr><td class="v2">Ejecutada aislada</td><td class="v4">Sigue fallando</td><td class="v3">Pasa</td></tr>
+    <tr><td class="v2">Tras reiniciar el servicio</td><td class="v4">Sigue fallando</td><td class="v3">Desaparece</td></tr>
+  </table>
+  <div class="flow" style="margin-top:12px">
+    <div class="step" style="background:var(--rojo)"><b>1 · Reproduce</b><span>En limpio: otra terminal, base vacía, otro orden.</span></div>
+    <div class="step" style="background:var(--ambar)"><b>2 · Aísla</b><span>Ejecuta solo esa prueba.</span></div>
+    <div class="step" style="background:var(--azul)"><b>3 · Lee el mensaje</b><span>No solo «falló».</span></div>
+    <div class="step" style="background:var(--violeta)"><b>4 · Compara</b><span>Con una ejecución buena.</span></div>
+    <div class="step" style="background:var(--verde)"><b>5 · Decide</b><span>Arregla código, prueba o entorno. Documéntalo.</span></div>
+  </div>
+  <div class="pregunta"><b>Una prueba que falla «a veces» es un defecto de la prueba.</b> Se corrige o se aísla, nunca se ignora: las pruebas inestables se vuelven ruido.</div>
+</section>
+
+<section>
+  <h2><span class="n">9</span>Qué se lleva cada rol</h2>
+  <div class="roles">
+    <div class="rol r-dev"><h3><span class="tag t-dev">Dev</span></h3><ul><li>Prueba el mapeo y el SQL con base real.</li><li>Conoce las cuatro trampas de JPA.</li><li>Usa puertos aleatorios y datos propios por prueba.</li></ul></div>
+    <div class="rol r-lider"><h3><span class="tag t-lider">Líder técnico</span></h3><ul><li>Decide qué corre con H2 y qué con PostgreSQL.</li><li>Asegura contenedores en el servidor de integración.</li></ul></div>
+    <div class="rol r-qa"><h3><span class="tag t-qa">QA</span></h3><ul><li>Revisa la lista de escenarios de un servicio externo.</li><li>Distingue defecto de entorno antes de reportar.</li></ul></div>
+    <div class="rol r-manager"><h3><span class="tag t-manager">Manager</span></h3><ul><li>Pocas pruebas de integración, bien elegidas.</li><li>Las pruebas inestables cuestan confianza del equipo.</li></ul></div>
+  </div>
+  <div class="pregunta"><b>Para debatir:</b> ¿qué integración falló alguna vez en producción y hoy no tiene una prueba?</div>
+</section>
+
+</main>
+<footer>Curso «Testing y Calidad de Software para Desarrolladores» · Módulo 04 · Se imprime bien (Ctrl+P)</footer>
+</body>
+</html>

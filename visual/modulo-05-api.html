@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Módulo 05 · Pruebas de APIs (visual)</title>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<nav class="top"><a href="index.html">← Todas las infografías</a></nav>
+<header class="hero"><div class="wrap">
+  <small>Módulo 05 · Guía visual</small>
+  <h1>Pruebas de APIs</h1>
+  <p>Comprobar el contrato público de un servicio: respuestas, errores, seguridad y secuencias, con una batería reutilizable.</p>
+</div></header>
+<main>
+
+<section>
+  <h2><span class="n">1</span>Por qué es el mejor retorno de la pirámide</h2>
+  <table class="m" style="font-size:.9rem">
+    <tr><th></th><th>Unitaria</th><th>API</th><th>E2E con navegador</th></tr>
+    <tr><th>Qué arranca</th><td class="v1">Una clase</td><td class="v1">La aplicación completa</td><td class="v1">Aplicación y navegador</td></tr>
+    <tr><th>Qué verifica</th><td class="v2">Una regla</td><td class="v2">El contrato y la cadena completa: seguridad, validación, lógica, persistencia</td><td class="v2">Un flujo de usuario</td></tr>
+    <tr><th>Velocidad</th><td class="v1">ms</td><td class="v1">decenas de ms</td><td class="v3">segundos</td></tr>
+    <tr><th>Estabilidad</th><td class="v1">Muy alta</td><td class="v1">Alta</td><td class="v2">Media</td></tr>
+  </table>
+  <p class="lead" style="margin-top:8px">Ejercen casi todo el sistema, no dependen de la interfaz gráfica (que cambia mucho) y son rápidas y estables.</p>
+</section>
+
+<section>
+  <h2><span class="n">2</span>El contrato es el oráculo</h2>
+  <p class="lead">En el curso: <span class="mono">contrato/openapi.yaml</span>, <span class="mono">pedido.schema.json</span> y <span class="mono">error.schema.json</span>.</p>
+  <table class="m" style="font-size:.9rem">
+    <tr><th>Afirmación del contrato</th><th>Prueba</th></tr>
+    <tr><td class="v2"><span class="mono">POST /api/pedidos</span> responde 201 con <span class="mono">Location</span></td><td class="v1">Crear y comprobar estado y cabecera</td></tr>
+    <tr><td class="v2"><span class="mono">unidades</span> mínimo 1</td><td class="v1">Límites: 0 rechazado, 1 aceptado</td></tr>
+    <tr><td class="v2">La respuesta cumple <span class="mono">pedido.schema.json</span></td><td class="v1">Validar el cuerpo contra el esquema</td></tr>
+    <tr><td class="v2">Todo error es <span class="mono">{codigo, mensaje}</span></td><td class="v1">Provocar cada error y validar contra <span class="mono">error.schema.json</span></td></tr>
+    <tr><td class="v2"><span class="mono">enviar</span> solo ADMIN</td><td class="v1">Usuario normal 403; admin 200</td></tr>
+  </table>
+  <div class="grid g2" style="margin-top:12px">
+    <div class="card"><h3>Matriz de cobertura del contrato</h3><p>Una tabla <b>endpoint × código de estado</b> declarado. Cada celda debe tener al menos una prueba. Las celdas vacías son huecos que ninguna métrica de líneas muestra.</p></div>
+    <div class="card" style="border-color:var(--rojo);background:#fff4f4"><h3>Regla de oro</h3><p>Si el contrato y la aplicación no coinciden, hay un defecto. Decide cuál de los dos está mal. <b>Una prueba nunca «ajusta el contrato» a lo que hace la aplicación.</b></p></div>
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">3</span>Qué se valida en una respuesta</h2>
+  <div class="flow">
+    <div class="step" style="background:var(--rojo)"><b>1 · Código de estado</b><span>Con el significado correcto.</span></div>
+    <div class="step" style="background:var(--ambar)"><b>2 · Estructura</b><span>Con un esquema JSON, no campo a campo.</span></div>
+    <div class="step" style="background:var(--verde)"><b>3 · Valores de negocio</b><span>Total, estado, propietario.</span></div>
+    <div class="step" style="background:var(--azul)"><b>4 · Cabeceras</b><span><span class="mono" style="color:#1d2433">Content-Type</span>, <span class="mono" style="color:#1d2433">Location</span>, seguridad.</span></div>
+    <div class="step" style="background:var(--gris)"><b>5 · Tiempo</b><span>Solo si es un requisito.</span></div>
+  </div>
+  <div class="vs" style="margin-top:12px">
+    <div class="bien"><h3>✔ Sí comprobar</h3>El formato de identificadores y marcas de tiempo, los valores de negocio, la estructura completa con <span class="mono">additionalProperties: false</span> (detecta la fuga de campos internos).</div>
+    <div class="mal"><h3>✘ No comprobar</h3>Valores que cambian en cada ejecución, el orden de los campos de un JSON, el texto exacto de mensajes para humanos que pueden reformularse.</div>
+  </div>
+<pre><span class="c">// Java · REST Assured</span>
+.body(matchesJsonSchemaInClasspath(<span class="s">"contrato/pedido.schema.json"</span>))
+
+<span class="c">// TypeScript · Ajv</span>
+expect(incumplimientos(<span class="s">'pedido'</span>, r.json)).toEqual([]);</pre>
+  <div class="grid g2">
+    <div class="card"><h3>Importes en Java</h3><p>Configura REST Assured con <span class="mono">BigDecimal</span> y compara con <span class="mono">comparesEqualTo</span>. Con <span class="mono">float</span> habrá errores de redondeo.</p></div>
+    <div class="card"><h3>Importes en JavaScript</h3><p>Los números JSON son <span class="mono">number</span> (coma flotante). Para el formato exacto (dos decimales), usa el texto sin interpretar de la respuesta.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">4</span>Códigos de estado</h2>
+  <table class="m" style="font-size:.9rem">
+    <tr><th>Código</th><th>Cuándo</th><th>Ejemplo</th></tr>
+    <tr><td class="v1"><b>200</b> OK</td><td class="v1">Operación correcta con cuerpo</td><td class="v1">Consultar, pagar</td></tr>
+    <tr><td class="v1"><b>201</b> Created</td><td class="v1">Recurso creado (con <span class="mono">Location</span>)</td><td class="v1">Crear pedido</td></tr>
+    <tr><td class="v2"><b>400</b> Bad Request</td><td class="v2">Entrada mal formada o inválida</td><td class="v2">Unidades 0, JSON roto, id no numérico</td></tr>
+    <tr><td class="v2"><b>401</b> Unauthorized</td><td class="v2">No autenticado o credenciales inválidas</td><td class="v2">Sin cabecera <span class="mono">Authorization</span></td></tr>
+    <tr><td class="v2"><b>402</b> Payment Required</td><td class="v2">Pago rechazado</td><td class="v2">La pasarela rechaza el importe</td></tr>
+    <tr><td class="v2"><b>403</b> Forbidden</td><td class="v2">Autenticado, pero sin permiso</td><td class="v2">Ana intenta enviar</td></tr>
+    <tr><td class="v2"><b>404</b> Not Found</td><td class="v2">Recurso o ruta inexistente</td><td class="v2">Pedido 999999</td></tr>
+    <tr><td class="v2"><b>405</b> Method Not Allowed</td><td class="v2">Método HTTP no previsto</td><td class="v2"><span class="mono">DELETE /api/pedidos/1</span></td></tr>
+    <tr><td class="v2"><b>409</b> Conflict</td><td class="v2">El estado actual no lo permite</td><td class="v2">Pagar un pedido ya pagado</td></tr>
+    <tr><td class="v2"><b>415</b> Unsupported Media Type</td><td class="v2"><span class="mono">Content-Type</span> no admitido</td><td class="v2">Enviar <span class="mono">text/plain</span></td></tr>
+    <tr><td class="v4"><b>503</b> Service Unavailable</td><td class="v4">Dependencia externa caída</td><td class="v4">Pasarela no disponible</td></tr>
+  </table>
+  <div class="grid g2" style="margin-top:12px">
+    <div class="card"><h3>401 ≠ 403</h3><p><b>401:</b> no sé quién eres.<br><b>403:</b> sé quién eres y no puedes hacer esto.</p></div>
+    <div class="card"><h3>400 ≠ 409</h3><p><b>400:</b> la solicitud está mal.<br><b>409:</b> la solicitud es válida, pero el estado no lo permite.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">5</span>Los errores también tienen contrato</h2>
+  <div class="grid g3">
+    <div class="card"><h3>Misma forma siempre</h3><p>Todos los errores son <span class="mono">{codigo, mensaje}</span> con un código estable, para que un cliente reaccione por programa.</p></div>
+    <div class="card"><h3>Sin filtrar internos</h3><p>El mensaje no incluye trazas, nombres de tablas ni rutas de ficheros.</p></div>
+    <div class="card" style="border-color:var(--ambar);background:#fffaf0"><h3>Los del framework</h3><p>Ruta inexistente, método no permitido, tipo de contenido. <b>Son los que más se olvidan</b> y los más habituales en producción.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">6</span>Seguridad de la API</h2>
+  <div class="grid g3">
+    <div class="card"><div class="letra" style="background:var(--azul)">1</div><h3>¿Quién eres?</h3><p><b>401.</b> Sin credenciales, clave incorrecta, usuario inexistente, en <b>todos</b> los endpoints protegidos.</p></div>
+    <div class="card"><div class="letra" style="background:var(--violeta)">2</div><h3>¿Puedes hacer esto?</h3><p><b>403 por rol.</b> Usuario normal en operaciones de administrador, y el administrador en las suyas.</p></div>
+    <div class="card"><div class="letra" style="background:var(--rojo)">3</div><h3>¿Es tuyo?</h3><p><b>403 por recurso.</b> El usuario A sobre un recurso del B: lectura <b>y</b> escritura. Comprueba que el recurso <b>no cambió</b>.</p></div>
+  </div>
+  <div class="grid g2" style="margin-top:12px">
+    <div class="card"><h3>Entradas hostiles que conviene automatizar</h3><p>• <b>Asignación masiva:</b> enviar <span class="mono">cliente</span>, <span class="mono">estado</span>, <span class="mono">total</span>, <span class="mono">descuento</span> y comprobar que se ignoran.<br>• Texto con SQL o HTML: se guarda como dato.<br>• Valores extremos: números gigantes, textos de megabytes.<br>• <b>IDOR:</b> identificadores de otros usuarios en la ruta.</p></div>
+    <div class="card" style="border-color:var(--verde);background:#f2fbf6"><h3>Negativa + positiva</h3><p>Una prueba de seguridad negativa (se rechaza) siempre va con una positiva (quien debe poder, puede). Si no, una configuración que rechaza a todo el mundo pasaría todas las negativas.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">7</span>Secuencias, datos y batería reutilizable</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Secuencias que destapan defectos</h3><p>• <b>Ciclo de vida completo</b> con una comprobación tras cada paso.<br>• <b>Repetición</b> (idempotencia): pagar dos veces da 409 y no cobra dos veces.<br>• <b>Efectos laterales:</b> tras un error, el estado no cambia.<br>• <b>Orden inverso:</b> enviar antes de pagar.</p></div>
+    <div class="card"><h3>Independencia de los datos</h3><p>✔ Crea <b>sus propios</b> datos.<br>✔ Afirma sobre lo suyo («contiene mi pedido»).<br>✘ No afirma totales globales («hay exactamente 3 pedidos»).<br>✘ No depende del orden de ejecución.</p></div>
+  </div>
+  <div class="flow" style="margin-top:12px">
+    <div class="step" style="background:var(--azul)"><b>Cliente de API</b><span>Oculta URL, autenticación y formato. Las pruebas leen como escenarios.</span></div>
+    <div class="step" style="background:var(--violeta)"><b>Preparación</b><span>Funciones que llevan el sistema al estado de partida usando solo la API.</span></div>
+    <div class="step" style="background:var(--verde)"><b>Datos en tabla</b><span>Una matriz, no 20 métodos.</span></div>
+    <div class="step" style="background:var(--ambar)"><b>Mismo oráculo</b><span>La matriz de estados, en clase y por HTTP.</span></div>
+    <div class="step" style="background:var(--rojo)"><b>Entorno por parámetro</b><span>La misma batería con otra URL (<span class="mono" style="color:#1d2433">TIENDA_URL</span>).</span></div>
+  </div>
+  <div class="nota">Esta batería es el núcleo de la regresión (módulo 09) y una prueba de humo desplegable.</div>
+</section>
+
+<section>
+  <h2><span class="n">8</span>Herramientas</h2>
+  <table class="m" style="font-size:.9rem">
+    <tr><th>Herramienta</th><th>Uso</th></tr>
+    <tr><td class="v2">REST Assured (Java)</td><td class="v1">Pruebas automatizadas legibles y validación de esquemas</td></tr>
+    <tr><td class="v2"><span class="mono">fetch</span> + Vitest + Ajv (TypeScript)</td><td class="v1">El mismo enfoque en la pista TypeScript</td></tr>
+    <tr><td class="v2"><span class="mono">curl</span></td><td class="v1">Sondeo manual y reproducción de defectos</td></tr>
+    <tr><td class="v2">Postman · Bruno · Insomnia</td><td class="v1">Exploración manual; no sustituyen a las pruebas versionadas</td></tr>
+    <tr><td class="v2">JMeter (módulo 06)</td><td class="v1">Rendimiento sobre la misma API</td></tr>
+  </table>
+  <div class="pregunta"><b>La exploración manual descubre defectos. La automatización impide que vuelvan.</b> Todo hallazgo se convierte en una prueba.</div>
+</section>
+
+<section>
+  <h2><span class="n">9</span>Qué se lleva cada rol</h2>
+  <div class="roles">
+    <div class="rol r-dev"><h3><span class="tag t-dev">Dev</span></h3><ul><li>Valida contra el esquema, no campo a campo.</li><li>Escribe un cliente de API reutilizable.</li><li>Prueba errores del framework y asignación masiva.</li></ul></div>
+    <div class="rol r-qa"><h3><span class="tag t-qa">QA</span></h3><ul><li>Construye la matriz endpoint × código de estado.</li><li>Diseña pruebas de seguridad negativas y positivas.</li><li>Explora con Postman o Bruno y lo convierte en prueba.</li></ul></div>
+    <div class="rol r-lider"><h3><span class="tag t-lider">Líder técnico</span></h3><ul><li>Hace del contrato la referencia compartida.</li><li>Decide quién tiene razón cuando contrato y código no coinciden.</li></ul></div>
+    <div class="rol r-manager"><h3><span class="tag t-manager">Manager</span></h3><ul><li>Es la inversión con mejor retorno para una aplicación con interfaz.</li><li>La seguridad de recursos ajenos (IDOR) es el riesgo más habitual.</li></ul></div>
+  </div>
+  <div class="pregunta"><b>Para debatir:</b> en su API, ¿qué endpoint tiene celdas vacías en la matriz de códigos de estado?</div>
+</section>
+
+</main>
+<footer>Curso «Testing y Calidad de Software para Desarrolladores» · Módulo 05 · Se imprime bien (Ctrl+P)</footer>
+</body>
+</html>

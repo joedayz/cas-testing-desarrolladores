@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Módulo 03 · Mocking y dependencias (visual)</title>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<nav class="top"><a href="index.html">← Todas las infografías</a></nav>
+<header class="hero"><div class="wrap">
+  <small>Módulo 03 · Guía visual</small>
+  <h1>Mocking y dependencias</h1>
+  <p>Cómo aislar una clase de lo que la rodea, qué doble usar en cada caso y cuándo es mejor no simular nada.</p>
+</div></header>
+<main>
+
+<section>
+  <h2><span class="n">1</span>Para qué se aíslan las dependencias</h2>
+  <div class="grid g3">
+    <div class="card"><h3>⚡ Rapidez</h3><p>Sin red ni disco, la prueba tarda milisegundos.</p></div>
+    <div class="card"><h3>🎯 Determinismo</h3><p>El resultado no depende de que un servicio externo esté disponible.</p></div>
+    <div class="card" style="border-color:var(--verde);background:#f2fbf6"><h3>🔥 Provocar lo difícil</h3><p><b>La razón más valiosa.</b> Pasarela caída, timeout, correo que falla. Con la pasarela real es casi imposible forzarlos.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">2</span>Cinco tipos de dobles de prueba</h2>
+  <div class="grid g5">
+    <div class="card"><div class="letra" style="background:var(--gris)">D</div><h3>Dummy</h3><p>Rellena un parámetro y <b>nunca se usa</b>.</p></div>
+    <div class="card"><div class="letra" style="background:var(--azul)">S</div><h3>Stub</h3><p>Devuelve <b>respuestas fijas</b>. Ej.: la pasarela siempre responde APROBADO.</p></div>
+    <div class="card"><div class="letra" style="background:var(--violeta)">Sp</div><h3>Spy</h3><p><b>Registra</b> cómo se usó y puede delegar en el real.</p></div>
+    <div class="card"><div class="letra" style="background:var(--ambar)">M</div><h3>Mock</h3><p>Stub + <b>verificación</b> de las llamadas esperadas.</p></div>
+    <div class="card"><div class="letra" style="background:var(--verde)">F</div><h3>Fake</h3><p>Implementación simple pero <b>funcional</b>. Ej.: repositorio en memoria con un <span class="mono">Map</span>.</p></div>
+  </div>
+  <div class="nota"><b>Un stub aporta entradas</b> a lo que pruebas. <b>Un mock verifica salidas</b>: las llamadas que debe hacer. Mockito crea objetos que hacen ambas cosas, pero conviene saber en qué papel los usas.</div>
+</section>
+
+<section>
+  <h2><span class="n">3</span>Chuleta para devs: Mockito y Vitest</h2>
+  <table class="m" style="font-size:.9rem">
+    <tr><th>Necesito…</th><th>Java · Mockito</th><th>TypeScript · Vitest</th></tr>
+    <tr><td class="v2">Respuesta fija</td><td class="v1"><span class="mono">when(x.m()).thenReturn(v)</span></td><td class="v1"><span class="mono">fn.mockResolvedValue(v)</span></td></tr>
+    <tr><td class="v2">Lanzar excepción</td><td class="v1"><span class="mono">when(x.m()).thenThrow(e)</span></td><td class="v1"><span class="mono">fn.mockRejectedValue(e)</span></td></tr>
+    <tr><td class="v2">Método <span class="mono">void</span> que falla</td><td class="v1"><span class="mono">doThrow(e).when(x).m()</span></td><td class="v1"><span class="mono">fn.mockRejectedValue(e)</span></td></tr>
+    <tr><td class="v2">Se llamó</td><td class="v1"><span class="mono">verify(x).m(a)</span></td><td class="v1"><span class="mono">expect(fn).toHaveBeenCalledWith(a)</span></td></tr>
+    <tr><td class="v2">NO se llamó</td><td class="v1"><span class="mono">verify(x, never()).m(any())</span></td><td class="v1"><span class="mono">expect(fn).not.toHaveBeenCalled()</span></td></tr>
+    <tr><td class="v2">Capturar el argumento</td><td class="v1"><span class="mono">ArgumentCaptor</span></td><td class="v1"><span class="mono">fn.mock.calls[0][0]</span></td></tr>
+  </table>
+<pre><span class="k">@ExtendWith</span>(MockitoExtension.class)
+class PedidoServiceTest {
+    <span class="k">@Mock</span> PedidoRepository repositorio;
+    <span class="k">@Mock</span> PasarelaPago pasarela;
+    <span class="k">@Mock</span> Notificador notificador;
+
+    <span class="k">@Test</span> void pagoAprobado() {
+        when(repositorio.findById(1L)).thenReturn(Optional.of(pedido));   <span class="c">// stub</span>
+        when(pasarela.cobrar(1L, new BigDecimal("44.00"))).thenReturn(APROBADO);
+        servicio.pagar(ana, 1L);                                          <span class="c">// act</span>
+        verify(notificador).pedidoPagado(pedido);                         <span class="c">// verificación</span>
+    }
+}</pre>
+  <div class="grid g2">
+    <div class="card"><h3>Strict stubs</h3><p>Con <span class="mono">MockitoExtension</span>, un stub que no se usa <b>hace fallar</b> la prueba. Avisa de preparación innecesaria o de que el código no recorre el camino que crees.</p></div>
+    <div class="card"><h3>Matchers: todo o nada</h3><p>Si un argumento usa matcher (<span class="mono">any()</span>, <span class="mono">eq()</span>), <b>todos</b> los de esa llamada deben usarlos: <span class="mono">cobrar(eq(1L), any())</span>.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">4</span>Mock, fake o dependencia real</h2>
+  <div class="grid g3">
+    <div class="card" style="border-color:var(--ambar)"><h3>🟠 Mock / stub</h3><p>Necesitas <b>provocar un fallo concreto</b> o verificar un efecto externo único (se envió un correo).</p></div>
+    <div class="card" style="border-color:var(--verde)"><h3>🟢 Fake</h3><p>Hay <b>estado y varios pasos</b> (repositorio, caché, cola) y varias pruebas lo reutilizan. Las pruebas describen flujos y sobreviven a refactors.</p></div>
+    <div class="card" style="border-color:var(--azul)"><h3>🔵 Dependencia real</h3><p>El valor está <b>justo en la integración</b>: SQL, serialización, protocolo. Es el módulo 04.</p></div>
+  </div>
+<pre><span class="k">class</span> PasarelaFalsa <span class="k">implements</span> PasarelaPago {
+    ResultadoPago respuesta = APROBADO;
+    <span class="k">final</span> List&lt;BigDecimal&gt; cobros = <span class="k">new</span> ArrayList&lt;&gt;();
+    <span class="k">public</span> ResultadoPago cobrar(Long id, BigDecimal importe) { cobros.add(importe); <span class="k">return</span> respuesta; }
+}</pre>
+</section>
+
+<section>
+  <h2><span class="n">5</span>Qué simular y qué no</h2>
+  <div class="vs">
+    <div class="bien"><h3>✔ Simula las fronteras</h3>Lo externo, lento, no determinista o difícil de provocar: red, correo, pasarelas, reloj, aleatorios.</div>
+    <div class="mal"><h3>✘ No simules el interior</h3>• Entidades y objetos de valor: crea un <span class="mono">Pedido</span> real.<br>• Lo que estás probando.<br>• Lógica propia que ya tiene pruebas.<br>• Una consulta SQL: un mock no demuestra que funcione.</div>
+  </div>
+  <div class="pregunta"><b>Regla práctica:</b> simula las fronteras del sistema, no el interior.</div>
+</section>
+
+<section>
+  <h2><span class="n">6</span>Código fácil de probar</h2>
+  <p class="lead">El código difícil de probar casi siempre crea sus propias dependencias.</p>
+  <table class="m" style="font-size:.9rem">
+    <tr><th>Olor en el código</th><th>Efecto en las pruebas</th><th>Corrección</th></tr>
+    <tr><td class="v4"><span class="mono">new PasarelaHttp()</span> dentro del método</td><td class="v2">No se puede simular</td><td class="v1">Recibirla por constructor</td></tr>
+    <tr><td class="v4"><span class="mono">LocalDate.now()</span> en la lógica</td><td class="v2">Depende del día</td><td class="v1">Inyectar un <span class="mono">Clock</span></td></tr>
+    <tr><td class="v4">Llamada estática a servicios</td><td class="v2">No se puede sustituir</td><td class="v1">Interfaz inyectada</td></tr>
+    <tr><td class="v4">Cálculo + I/O + formato juntos</td><td class="v2">Hay que simular todo</td><td class="v1">Separar la lógica pura</td></tr>
+    <tr><td class="v4">Constructor con 8 dependencias</td><td class="v2">Muchos mocks por prueba</td><td class="v1">La clase hace demasiado: dividirla</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2><span class="n">7</span>¿Está sobre-simulada mi prueba?</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Señales de alarma</h3><p>
+      ☐ Más líneas de mocks que de comprobaciones<br>
+      ☐ Simula objetos que podrías crear reales<br>
+      ☐ Solo verifica llamadas, nunca el resultado<br>
+      ☐ Si cambias el orden de dos llamadas internas, se rompe<br>
+      ☐ Un mock que devuelve otro mock<br>
+      ☐ <span class="mono">verifyNoMoreInteractions</span> por defecto</p></div>
+    <div class="card" style="border-color:var(--rojo);background:#fff4f4"><h3>La señal definitiva</h3><p><b>La prueba pasa aunque rompas la regla de negocio.</b> Compruébalo introduciendo un defecto en el código.</p>
+      <p><b>Arreglo:</b> comprueba el resultado (valor devuelto o estado). Verifica interacciones solo cuando la interacción <b>es</b> el resultado (se envió el correo, se cobró el importe correcto).</p></div>
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">8</span>Qué se lleva cada rol</h2>
+  <div class="roles">
+    <div class="rol r-dev"><h3><span class="tag t-dev">Dev</span></h3><ul><li>Elige entre mock, fake y dependencia real según el caso.</li><li>Inyecta dependencias por constructor y un <span class="mono">Clock</span>.</li><li>Prueba el fallo, no solo el camino feliz.</li></ul></div>
+    <div class="rol r-lider"><h3><span class="tag t-lider">Líder técnico</span></h3><ul><li>Define dónde están las fronteras que se simulan.</li><li>Revisa pruebas con exceso de mocks en las revisiones de código.</li></ul></div>
+    <div class="rol r-qa"><h3><span class="tag t-qa">QA</span></h3><ul><li>Pide ver el escenario de fallo simulado: pasarela caída, timeout.</li><li>Entiende qué prueba un mock y qué no.</li></ul></div>
+    <div class="rol r-manager"><h3><span class="tag t-manager">Manager</span></h3><ul><li>Muchas pruebas verdes no garantizan nada si todo está simulado.</li><li>El código diseñado para probar cuesta menos de mantener.</li></ul></div>
+  </div>
+  <div class="pregunta"><b>Para debatir:</b> ¿qué dependencia de su sistema nunca se ha probado con un fallo real simulado?</div>
+</section>
+
+</main>
+<footer>Curso «Testing y Calidad de Software para Desarrolladores» · Módulo 03 · Se imprime bien (Ctrl+P)</footer>
+</body>
+</html>
