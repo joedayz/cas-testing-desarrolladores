@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Estrategia de pruebas de principio a fin (visual)</title>
+<link rel="stylesheet" href="estilo.css">
+<style>
+.sw{overflow-x:auto}
+table.sw-t{border-collapse:separate;border-spacing:3px;table-layout:fixed;min-width:940px;width:100%;font-size:.78rem}
+table.sw-t th:first-child{width:92px}
+table.sw-t th{padding:8px 6px;color:#fff;font-size:.82rem;border-radius:8px;vertical-align:middle}
+table.sw-t th.etapa{background:#1d2a4d}
+table.sw-t th.rol-manager{background:var(--manager)}
+table.sw-t th.rol-lider{background:var(--lider)}
+table.sw-t th.rol-dev{background:var(--dev)}
+table.sw-t th.rol-qa{background:var(--qa)}
+table.sw-t th.rol-ops{background:#5b6578}
+table.sw-t td{border-radius:8px;padding:7px 8px;vertical-align:top;line-height:1.35}
+td.c-manager{background:#fff3e3}td.c-lider{background:#f1ecfd}td.c-dev{background:#e9f0ff}td.c-qa{background:#e6f7ef}td.c-ops{background:#eef0f4}
+td.vacio{background:#f6f7fa;color:#aab;text-align:center}
+.env{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.env .card h3{display:flex;align-items:center;gap:8px}
+.dot{width:14px;height:14px;border-radius:50%;display:inline-block}
+table.h{border-collapse:collapse;width:100%;font-size:.88rem}
+table.h th,table.h td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+table.h th{background:#eef2fb}
+.puerta{display:flex;gap:10px;align-items:stretch;margin:8px 0}
+.puerta .de{flex:0 0 190px;border-radius:10px;padding:8px 10px;color:#fff;font-weight:700;font-size:.9rem;display:flex;align-items:center}
+.puerta .req{flex:1;border:2px dashed var(--ambar);border-radius:10px;padding:8px 12px;background:#fffaf0;font-size:.9rem}
+@media(max-width:700px){.puerta{flex-direction:column}.puerta .de{flex:none}}
+</style>
+</head>
+<body>
+<nav class="top"><a href="index.html">← Todas las infografías</a></nav>
+<header class="hero"><div class="wrap">
+  <small>Visión global · Para todos los roles</small>
+  <h1>Estrategia de pruebas de principio a fin</h1>
+  <p>Cómo encajan en un equipo el ciclo de desarrollo, los roles, el CI/CD y los ambientes DEV, QA y PROD: quién prueba qué, cuándo y qué decide si el cambio avanza.</p>
+</div></header>
+<main>
+
+<section>
+  <h2><span class="n">1</span>La figura completa</h2>
+  <p class="lead">Cada cambio recorre etapas. En cada una hay <b>pruebas distintas</b>, un <b>responsable</b> y una <b>puerta</b> que decide si pasa a la siguiente. Cuanto antes se encuentra un fallo, más barato es.</p>
+  <div class="flow mini" style="gap:12px">
+    <div class="step" style="background:#5b6578"><b>1 · Planificar</b><span>Requisito y criterios de aceptación</span></div>
+    <div class="step" style="background:var(--azul)"><b>2 · Desarrollar</b><span>Máquina del dev</span></div>
+    <div class="step" style="background:var(--violeta)"><b>3 · Integrar (CI)</b><span>En cada commit o PR</span></div>
+    <div class="step" style="background:var(--verde)"><b>4 · Ambiente DEV</b><span>Despliegue automático</span></div>
+    <div class="step" style="background:var(--ambar)"><b>5 · Ambiente QA</b><span>Regresión y exploración</span></div>
+    <div class="step" style="background:#e07a1f"><b>6 · Aceptación (UAT)</b><span>El negocio decide</span></div>
+    <div class="step" style="background:var(--rojo)"><b>7 · PROD</b><span>Despliegue y monitoreo</span></div>
+  </div>
+  <div class="nota"><b>Modelo de referencia.</b> Los nombres de ambientes y los pasos cambian de un equipo a otro (muchos tienen también un ambiente de preproducción). Lo que no cambia es la idea: probar en capas, con puertas entre ellas.</div>
+</section>
+
+<section>
+  <h2><span class="n">2</span>Quién hace qué en cada etapa</h2>
+  <p class="lead">Lee una columna para ver qué ocurre en una etapa. Lee una fila para ver el trabajo de un rol a lo largo del ciclo.</p>
+  <div class="sw">
+  <table class="sw-t">
+    <tr>
+      <th></th>
+      <th class="etapa">1 · Planificar</th><th class="etapa">2 · Desarrollar</th><th class="etapa">3 · Integrar (CI)</th>
+      <th class="etapa">4 · DEV</th><th class="etapa">5 · QA</th><th class="etapa">6 · UAT</th><th class="etapa">7 · PROD</th>
+    </tr>
+    <tr>
+      <th class="rol-manager">Manager / Producto</th>
+      <td class="c-manager">Define criterios de aceptación medibles. Prioriza por riesgo.</td>
+      <td class="vacio">—</td>
+      <td class="c-manager">Ve el estado en el tablero: verde o rojo.</td>
+      <td class="vacio">—</td>
+      <td class="c-manager">Sigue avance y riesgos abiertos.</td>
+      <td class="c-manager"><b>Acepta o rechaza</b> según lo pedido. Decide salir o no con los riesgos a la vista.</td>
+      <td class="c-manager">Mira indicadores de negocio tras el cambio.</td>
+    </tr>
+    <tr>
+      <th class="rol-lider">Líder técnico</th>
+      <td class="c-lider">Define la estrategia: niveles, riesgos y puertas de calidad.</td>
+      <td class="c-lider">Revisa el código: ¿trae pruebas?</td>
+      <td class="c-lider">Mantiene la puerta de calidad del pipeline.</td>
+      <td class="c-lider">Comprueba que el despliegue se repite igual.</td>
+      <td class="c-lider">Decide qué defectos bloquean la salida.</td>
+      <td class="c-lider">Presenta el estado: defectos abiertos, cobertura de requisitos, rendimiento.</td>
+      <td class="c-lider">Revisa incidentes y ajusta la estrategia.</td>
+    </tr>
+    <tr>
+      <th class="rol-dev">Dev</th>
+      <td class="c-dev">Revisa los criterios: detecta ambigüedades y casos límite.</td>
+      <td class="c-dev"><b>Unitarias</b> (con dobles) e <b>integración</b> local. Las ejecuta en cada cambio.</td>
+      <td class="c-dev">Arregla el pipeline rojo antes que nada.</td>
+      <td class="c-dev"><b>Smoke</b> y contrato de API contra servicios reales de DEV.</td>
+      <td class="c-dev">Corrige defectos. Añade una prueba de regresión por cada uno.</td>
+      <td class="c-dev">Da soporte y congela la versión.</td>
+      <td class="c-dev">Atiende alertas. Cada incidente deja una prueba nueva.</td>
+    </tr>
+    <tr>
+      <th class="rol-qa">QA</th>
+      <td class="c-qa">Diseña casos con las técnicas del curso. Arma la matriz de trazabilidad.</td>
+      <td class="c-qa">Revisa casos con el dev. Prepara pruebas de API.</td>
+      <td class="c-qa">Revisa informes. Suma pruebas a la batería de regresión.</td>
+      <td class="c-qa">Exploración temprana de lo nuevo.</td>
+      <td class="c-qa"><b>Regresión</b> de API, <b>E2E</b> de pocos flujos, exploratoria, rendimiento ligero, seguridad básica.</td>
+      <td class="c-qa">Informe de calidad: trazabilidad, resultados y defectos abiertos.</td>
+      <td class="c-qa"><b>Smoke posterior al despliegue</b>, de solo lectura.</td>
+    </tr>
+    <tr>
+      <th class="rol-ops">DevOps / Plataforma</th>
+      <td class="c-ops">Prepara ambientes y datos de prueba.</td>
+      <td class="c-ops">Mantiene contenedores y el entorno local.</td>
+      <td class="c-ops">Opera el pipeline (Jenkins): tiempos y estabilidad.</td>
+      <td class="c-ops">Despliegue automático y configuración por ambiente.</td>
+      <td class="c-ops">Datos de prueba controlados y aislados.</td>
+      <td class="c-ops">Plan de despliegue y de retroceso (rollback).</td>
+      <td class="c-ops">Despliegue gradual, monitoreo, alertas y rollback.</td>
+    </tr>
+  </table>
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">3</span>Qué pruebas corren en cada etapa</h2>
+  <p class="lead">Los tiempos son <b>objetivos orientativos</b>: cada equipo fija los suyos. La regla es que cuanto más frecuente es la etapa, más rápida debe ser.</p>
+  <table class="h">
+    <tr><th>Etapa · ambiente</th><th>Pruebas</th><th>Disparador</th><th>Tiempo objetivo</th><th>Módulo del curso</th></tr>
+    <tr><td><b>Local</b> · máquina del dev</td><td>Unitarias, integración con H2, análisis estático del editor</td><td>Cada cambio</td><td>Segundos</td><td>02, 03, 04</td></tr>
+    <tr><td><b>CI</b> · servidor de integración</td><td>Compilar, unitarias, integración, API contra la app levantada, análisis de calidad y cobertura</td><td>Cada commit o PR</td><td>Pocos minutos</td><td>02 a 05, 08, 09</td></tr>
+    <tr><td><b>DEV</b></td><td>Smoke y contrato de API con servicios reales</td><td>Tras cada fusión a la rama principal</td><td>Minutos</td><td>05, 09</td></tr>
+    <tr><td><b>QA</b></td><td>Regresión de API, E2E de navegador (pocos flujos), exploratoria, carga ligera, seguridad básica</td><td>Cada versión candidata</td><td>Decenas de minutos</td><td>05, 06, 07, 09</td></tr>
+    <tr><td><b>Nocturna</b></td><td>Regresión completa, mutación, carga mayor, pruebas lentas</td><td>Programada</td><td>Horas, sin bloquear a nadie</td><td>06, 08, 09</td></tr>
+    <tr><td><b>UAT</b></td><td>Aceptación de negocio sobre escenarios reales</td><td>Versión candidata estable</td><td>Días</td><td>01, 07</td></tr>
+    <tr><td><b>PROD</b></td><td>Smoke posterior al despliegue (solo lectura), monitoreo y alertas</td><td>Tras cada despliegue</td><td>Minutos</td><td>05, 09</td></tr>
+  </table>
+  <div class="nota"><b>Jenkins</b> orquesta las etapas de CI hasta QA (módulo 09). <b>SonarQube</b> aplica la puerta de calidad (módulo 08). La pirámide del módulo 01 se ve aquí: muchas pruebas rápidas al principio, pocas y lentas al final.</div>
+</section>
+
+<section>
+  <h2><span class="n">4</span>Los tres ambientes</h2>
+  <div class="env">
+    <div class="card" style="border-color:var(--verde)"><h3><span class="dot" style="background:var(--verde)"></span>DEV</h3>
+      <p><b>Para qué:</b> integrar los cambios del equipo y detectar roturas temprano.</p>
+      <p><b>Datos:</b> sintéticos, se pueden borrar y recrear.</p>
+      <p><b>Despliegue:</b> automático en cada fusión.</p>
+      <p><b>Quién lo usa:</b> devs y QA para exploración temprana.</p></div>
+    <div class="card" style="border-color:var(--ambar)"><h3><span class="dot" style="background:var(--ambar)"></span>QA</h3>
+      <p><b>Para qué:</b> validar la versión candidata como la vería el usuario.</p>
+      <p><b>Datos:</b> controlados y repetibles, parecidos a producción en forma pero <b>sin datos reales de personas</b>.</p>
+      <p><b>Despliegue:</b> por versión candidata, estable mientras se prueba.</p>
+      <p><b>Quién lo usa:</b> QA, y el negocio en UAT.</p></div>
+    <div class="card" style="border-color:var(--rojo)"><h3><span class="dot" style="background:var(--rojo)"></span>PROD</h3>
+      <p><b>Para qué:</b> servir a los usuarios reales.</p>
+      <p><b>Pruebas permitidas:</b> smoke de <b>solo lectura</b>, monitoreo, alertas. Nada que cree, cambie o borre datos reales.</p>
+      <p><b>Despliegue:</b> gradual (por ejemplo canary o blue-green) y con rollback listo.</p>
+      <p><b>Quién lo opera:</b> DevOps / plataforma, con el equipo de guardia.</p></div>
+  </div>
+  <div class="pregunta"><b>Datos y privacidad:</b> los datos personales reales no se copian a DEV ni a QA sin anonimizar. Es una decisión del equipo de seguridad y del responsable de los datos, no solo del equipo de pruebas.</div>
+</section>
+
+<section>
+  <h2><span class="n">5</span>Puertas de calidad entre etapas</h2>
+  <p class="lead">Una puerta es un criterio objetivo para pasar a la siguiente etapa. <b>Los umbrales son un ejemplo</b>: cada equipo los acuerda y los revisa.</p>
+  <div class="puerta"><div class="de" style="background:var(--violeta)">PR → rama principal</div><div class="req">Pipeline en verde · sin defectos nuevos críticos en el análisis estático · pruebas nuevas para el código nuevo · revisión de código aprobada.</div></div>
+  <div class="puerta"><div class="de" style="background:var(--verde)">DEV → QA</div><div class="req">Smoke en verde · contrato de API sin diferencias · despliegue repetible sin pasos manuales.</div></div>
+  <div class="puerta"><div class="de" style="background:var(--ambar)">QA → UAT</div><div class="req">Regresión en verde · sin defectos críticos ni altos abiertos · rendimiento dentro de lo acordado · trazabilidad completa de los requisitos.</div></div>
+  <div class="puerta"><div class="de" style="background:#e07a1f">UAT → PROD</div><div class="req">Aceptación del negocio registrada · plan de rollback probado · ventana de despliegue aprobada · riesgos abiertos conocidos y aceptados por quien decide.</div></div>
+  <div class="puerta"><div class="de" style="background:var(--rojo)">Después de PROD</div><div class="req">Smoke posterior en verde · métricas dentro de lo normal en la primera hora. Si no: <b>rollback</b> y análisis.</div></div>
+</section>
+
+<section>
+  <h2><span class="n">6</span>Cuando una prueba falla</h2>
+  <div class="flow">
+    <div class="step" style="background:var(--rojo)"><b>1 · El pipeline se pone rojo</b><span>El cambio no avanza. Se avisa al autor.</span></div>
+    <div class="step" style="background:var(--ambar)"><b>2 · Se diagnostica</b><span>¿Defecto del código, de la prueba o del entorno? (módulo 04)</span></div>
+    <div class="step" style="background:var(--azul)"><b>3 · Se corrige</b><span>Quien lo introdujo, primero lo que bloquea al equipo.</span></div>
+    <div class="step" style="background:var(--violeta)"><b>4 · Queda una prueba</b><span>Cada defecto termina como prueba automática, en el nivel más bajo posible.</span></div>
+    <div class="step" style="background:var(--verde)"><b>5 · Vuelve a verde</b><span>El cambio avanza a la siguiente etapa.</span></div>
+  </div>
+  <div class="grid g2" style="margin-top:12px">
+    <div class="card"><h3>Un pipeline rojo se arregla primero</h3><p>Si el equipo se acostumbra a convivir con pruebas en rojo, las pruebas dejan de proteger.</p></div>
+    <div class="card"><h3>Las pruebas inestables se corrigen o se aíslan</h3><p>Ignorarlas ensucia la señal. Se miden y se tratan como defectos (módulo 09).</p></div>
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">7</span>Probar antes y probar después</h2>
+  <div class="grid g2">
+    <div class="card" style="border-color:var(--azul)"><h3>⬅ Shift-left: probar antes</h3>
+      <p>Criterios de aceptación claros, casos diseñados antes de programar, pruebas unitarias con el código, revisión de pruebas en la revisión de código. Es lo más barato y lo que más cambia el resultado.</p></div>
+    <div class="card" style="border-color:var(--rojo)"><h3>Shift-right: aprender después ➡</h3>
+      <p>Monitoreo, alertas, smoke posterior, despliegues graduales y análisis de incidentes. Ninguna prueba previa cubre todo: lo que ocurre en producción alimenta nuevas pruebas.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">8</span>Qué mira el manager</h2>
+  <p class="lead">Cuatro medidas de entrega que usa la industria (conocidas como «DORA»). Dicen si el sistema de pruebas y despliegue funciona, sin contar pruebas.</p>
+  <div class="grid g5" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))">
+    <div class="card"><h3>Frecuencia de despliegue</h3><p>¿Cada cuánto llega algo a producción?</p></div>
+    <div class="card"><h3>Tiempo de entrega</h3><p>Del commit a producción.</p></div>
+    <div class="card"><h3>Fallos de cambio</h3><p>Porcentaje de despliegues que causan un incidente.</p></div>
+    <div class="card"><h3>Tiempo de recuperación</h3><p>Cuánto se tarda en volver a la normalidad tras un fallo.</p></div>
+  </div>
+  <div class="grid g3" style="margin-top:12px">
+    <div class="card"><h3>Defectos que llegan a producción</h3><p>La medida más honesta de si las pruebas atrapan lo importante.</p></div>
+    <div class="card"><h3>Tiempo del pipeline</h3><p>Si crece, el equipo deja de esperarlo.</p></div>
+    <div class="card"><h3>Pruebas inestables</h3><p>Cuántas fallan a veces. Cada una resta confianza.</p></div>
+  </div>
+  <div class="nota"><b>Evita medir</b> el número de pruebas o el porcentaje de cobertura como objetivo. Se manipulan fácil y no dicen si las pruebas detectan defectos (módulo 08, mutación).</div>
+</section>
+
+<section>
+  <h2><span class="n">★</span>Actividad en grupo: dibuja el flujo de tu equipo</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Paso 1 · Las etapas</h3><p>Enumeren los ambientes y etapas que existen hoy, desde el commit hasta producción. ¿Dónde hay despliegues manuales?</p></div>
+    <div class="card"><h3>Paso 2 · Quién prueba qué</h3><p>Para cada etapa: ¿qué pruebas corren? ¿Quién las escribe, quién las ejecuta, quién las mira?</p></div>
+    <div class="card"><h3>Paso 3 · Las puertas</h3><p>¿Qué criterio decide hoy si un cambio avanza? ¿Es objetivo o es una opinión?</p></div>
+    <div class="card"><h3>Paso 4 · El hueco más caro</h3><p>Elijan el defecto reciente que más costó. ¿En qué etapa se pudo haber atrapado y con qué prueba?</p></div>
+  </div>
+  <div class="pregunta"><b>Para debatir:</b> si mañana solo pudieran agregar una prueba automática al pipeline, ¿cuál sería y en qué etapa?</div>
+</section>
+
+</main>
+<footer>Curso «Testing y Calidad de Software para Desarrolladores» · Estrategia de principio a fin · Se imprime bien (Ctrl+P, horizontal)</footer>
+</body>
+</html>
