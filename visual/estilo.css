@@ -78,3 +78,9 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;padding:0 0 30px}
 .bar span{white-space:nowrap;font-size:.9rem}
 .bar .lbl{flex:0 0 150px}
 .step .mono{color:#1d2433}
+/* Figuras (imágenes de apoyo). Clic para verlas a tamaño completo. */
+figure.fig{margin:14px 0;text-align:center}
+figure.fig a{display:block}
+figure.fig img{max-width:100%;height:auto;border-radius:12px;border:1px solid var(--line);box-shadow:0 2px 10px rgba(29,36,51,.12)}
+figure.fig figcaption{color:var(--muted);font-size:.85rem;margin-top:6px}
+@media print{figure.fig img{box-shadow:none;max-height:92vh;width:auto}}
