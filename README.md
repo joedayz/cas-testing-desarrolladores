@@ -8,6 +8,8 @@ Puedes seguir el curso en **Java** (Spring Boot, JUnit 5, Mockito, REST Assured,
 selenium-webdriver). Las reglas y los ejercicios son los mismos.
 
 ## Contenido
+**Guías visuales:** abre `visual/index.html` con el navegador (sin instalar nada). Resumen gráfico de cada módulo, pensado para todos los perfiles (dev, QA, líder técnico, manager).
+
 
 | Módulo | Tema | Carpeta |
 |---|---|---|
