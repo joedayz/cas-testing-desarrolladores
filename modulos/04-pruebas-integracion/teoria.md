@@ -118,6 +118,32 @@ Escenarios que siempre hay que cubrir en un cliente de servicio externo:
 | Servicio caído | Error controlado, sin colgarse |
 | Cuerpo enviado | Cumple el contrato (se verifica la petición) |
 
+### Cuando la dependencia es AWS
+
+No es obligatorio usar LocalStack ni un emulador para toda prueba que llame a AWS. La elección depende de qué
+se quiera verificar. Los mocks son rápidos para lógica de negocio, pero no validan por sí solos el contrato real
+del SDK o del servicio. Para integración local, configura el endpoint del SDK hacia un emulador; reserva pruebas
+en una cuenta AWS aislada para validar comportamiento gestionado, IAM, cuotas e infraestructura real.
+
+| Opción | Útil para | Límites importantes |
+|---|---|---|
+| AWS Emulator (oficial de AWS) | Probar localmente operaciones soportadas a través de AWS CLI o SDK; no requiere cuenta AWS | Nuevo en 2026; la fidelidad cambia por servicio/API y se consulta por release. No evalúa políticas IAM, no es para pruebas de seguridad o carga y mantiene el estado en memoria |
+| LocalStack | Flujos locales con varios servicios AWS y herramientas compatibles con sus endpoints | La cobertura depende del servicio, operación y edición; revisar documentación y requisitos vigentes |
+| AWS SAM CLI `sam local` | Ejecutar y depurar funciones Lambda en un runtime local | No emula todo AWS: por defecto, las llamadas del SDK a otros servicios llegan a recursos AWS reales |
+| Cuenta AWS temporal/de pruebas | Validar servicios administrados reales, permisos, configuración, cuotas y eventos | Requiere aprovisionar/limpiar recursos, credenciales protegidas y control de costos |
+
+Recomendación: combinar niveles. Muchos tests unitarios con mocks, integración local contra el emulador cuando
+la operación esté soportada, y una suite pequeña en AWS real para las diferencias que el emulador no cubre.
+Antes de habilitar una prueba local, configura explícitamente el endpoint para evitar llamadas accidentales a
+una cuenta real. Testcontainers puede administrar el ciclo de vida de LocalStack, pero Testcontainers no es un
+emulador de AWS.
+
+Fuentes oficiales consultadas el 14 de diciembre de 2026: [AWS Emulator: capacidades y límites](https://docs.aws.amazon.com/emulator/latest/userguide/what-is-service.html),
+[fidelidad por API](https://docs.aws.amazon.com/emulator/latest/userguide/fidelity.html),
+[releases de AWS Emulator](https://github.com/aws/aws-emulator/releases),
+[LocalStack](https://docs.localstack.cloud/) y
+[guía de pruebas serverless de AWS](https://docs.aws.amazon.com/lambda/latest/dg/testing-guide.html).
+
 **Puerto aleatorio.** Nunca uses un puerto fijo: otra ejecución o otro programa puede estar usándolo. Es una fuente
 clásica de pruebas que "fallan a veces".
 

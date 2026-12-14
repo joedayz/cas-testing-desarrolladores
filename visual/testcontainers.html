@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Testcontainers · Qué es y cómo funciona</title>
+<link rel="stylesheet" href="estilo.css">
+<style>
+header.hero .wrap{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(250px,.8fr);gap:24px;align-items:center}
+.hero-art{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.18);border-radius:16px;padding:12px}
+.hero-art svg{display:block;width:100%;height:auto}
+.hero-art text{font-family:"Segoe UI",system-ui,sans-serif}
+.infographic{margin:14px 0 4px;padding:12px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(135deg,#f8faff,#eef4ff);overflow-x:auto}
+.infographic svg{display:block;width:100%;height:auto;min-width:680px}
+.infographic figcaption{color:var(--muted);font-size:.88rem;margin:8px 4px 0}
+.infographic text{font-family:"Segoe UI",system-ui,sans-serif}
+.aws-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin:12px 0}
+.aws-card{position:relative;border:1px solid var(--line);border-top:5px solid var(--azul);border-radius:12px;padding:14px;background:#fbfcff}
+.aws-card h3{margin:0 0 6px;font-size:1.02rem}
+.aws-card p{margin:.35em 0;color:var(--muted);font-size:.92rem}
+.aws-card.aws-official{border-top-color:#f0a020}.aws-card.aws-localstack{border-top-color:#7c5cd6}
+.aws-card.aws-cloud{border-top-color:#1fa971}.aws-card.aws-sam{border-top-color:#8892a6}
+.badge{display:inline-block;border-radius:999px;background:#e8eefb;color:#294c92;padding:2px 9px;font-size:.75rem;font-weight:700}
+.decision{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+.decision>div{border:1px solid var(--line);border-radius:12px;padding:12px;background:#fbfcff}
+.decision b{display:block;margin-bottom:4px}
+.sources{font-size:.88rem}
+@media(max-width:700px){header.hero .wrap{grid-template-columns:1fr}.hero-art{max-width:430px}}
+@media print{.hero-art{background:#273c70!important}}
+</style>
+</head>
+<body>
+<nav class="top"><a href="index.html">← Todas las guías visuales</a></nav>
+<header class="hero"><div class="wrap">
+  <div>
+    <small>Guía visual · Pruebas de integración</small>
+    <h1>Testcontainers: dependencias reales, pruebas repetibles</h1>
+    <p>Levanta bases de datos y otros servicios en contenedores temporales para probar la integración de tu aplicación contra ellos.</p>
+  </div>
+  <div class="hero-art">
+    <svg viewBox="0 0 500 190" role="img" aria-labelledby="hero-title hero-desc">
+      <title id="hero-title">Una prueba conecta la aplicación a un servicio efímero</title>
+      <desc id="hero-desc">JUnit controla Testcontainers, que inicia un contenedor PostgreSQL para la aplicación.</desc>
+      <defs><marker id="hero-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#c6d8ff"/></marker></defs>
+      <rect x="14" y="58" width="118" height="76" rx="13" fill="#fff"/>
+      <text x="73" y="88" text-anchor="middle" fill="#1d2433" font-size="16" font-weight="700">JUnit</text>
+      <text x="73" y="112" text-anchor="middle" fill="#5b6578" font-size="12">prueba</text>
+      <path d="M137 96 H190" stroke="#c6d8ff" stroke-width="4" marker-end="url(#hero-arrow)"/>
+      <rect x="198" y="42" width="142" height="108" rx="15" fill="#e7edff"/>
+      <text x="269" y="76" text-anchor="middle" fill="#1d2433" font-size="15" font-weight="700">Testcontainers</text>
+      <rect x="219" y="91" width="100" height="38" rx="8" fill="#fff"/>
+      <text x="269" y="115" text-anchor="middle" fill="#5b6578" font-size="12">Docker / Podman</text>
+      <path d="M345 96 H395" stroke="#c6d8ff" stroke-width="4" marker-end="url(#hero-arrow)"/>
+      <path d="M414 66 Q450 48 486 66 V124 Q450 142 414 124 Z" fill="#9de3c3"/>
+      <ellipse cx="450" cy="66" rx="36" ry="12" fill="#c3f1dc"/>
+      <path d="M414 94 Q450 112 486 94 M414 109 Q450 127 486 109" fill="none" stroke="#58b98d" stroke-width="2"/>
+      <text x="450" y="168" text-anchor="middle" fill="#fff" font-size="13" font-weight="700">PostgreSQL</text>
+    </svg>
+  </div>
+</div></header>
+<main>
+
+<section>
+  <h2><span class="n">1</span>¿Qué es Testcontainers?</h2>
+  <p class="lead">Es una biblioteca que permite a las pruebas automatizadas solicitar servicios reales —por ejemplo PostgreSQL— en contenedores Docker o Podman.</p>
+  <div class="vs">
+    <div class="mal">
+      <h3>No es una base de datos falsa</h3>
+      <p>La aplicación no habla con un mock que imita respuestas ni con H2. Se conecta al motor real configurado para la prueba.</p>
+    </div>
+    <div class="bien">
+      <h3>Tampoco es un entorno de producción completo</h3>
+      <p>Se ejecuta la aplicación de prueba y solo se levantan las dependencias necesarias. El contenedor se descarta al terminar.</p>
+    </div>
+  </div>
+  <div class="pregunta"><b>Idea clave:</b> Testcontainers automatiza el ciclo de vida de una dependencia real; no cambia qué código de la aplicación se está probando.</div>
+</section>
+
+<section>
+  <h2><span class="n">2</span>¿Cómo funciona?</h2>
+  <p class="lead">La aplicación suele correr en la JVM de pruebas; el contenedor aporta el servicio externo y un puerto al que conectarse.</p>
+  <figure class="infographic">
+    <svg viewBox="0 0 1000 190" role="img" aria-labelledby="life-title life-desc">
+      <title id="life-title">Ciclo de vida de una prueba con Testcontainers</title>
+      <desc id="life-desc">Cinco pasos: JUnit declara el servicio, el runtime arranca el contenedor, Spring configura la conexión, la prueba ejecuta operaciones reales y el contenedor se elimina.</desc>
+      <defs><marker id="life-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#7586a8"/></marker></defs>
+      <g>
+        <rect x="10" y="35" width="172" height="110" rx="14" fill="#eaf0ff" stroke="#bfd0fb"/>
+        <circle cx="34" cy="58" r="15" fill="#2f6fed"/><text x="34" y="63" text-anchor="middle" fill="#fff" font-size="13" font-weight="700">1</text>
+        <text x="96" y="83" text-anchor="middle" fill="#1d2433" font-size="16" font-weight="700">JUnit declara</text>
+        <text x="96" y="107" text-anchor="middle" fill="#5b6578" font-size="12">PostgreSQL como</text><text x="96" y="124" text-anchor="middle" fill="#5b6578" font-size="12">dependencia de prueba</text>
+        <path d="M186 90 H207" stroke="#7586a8" stroke-width="3" marker-end="url(#life-arrow)"/>
+        <rect x="216" y="35" width="172" height="110" rx="14" fill="#f1ecff" stroke="#d4c7f5"/>
+        <circle cx="240" cy="58" r="15" fill="#7c5cd6"/><text x="240" y="63" text-anchor="middle" fill="#fff" font-size="13" font-weight="700">2</text>
+        <text x="302" y="83" text-anchor="middle" fill="#1d2433" font-size="16" font-weight="700">Runtime arranca</text>
+        <text x="302" y="107" text-anchor="middle" fill="#5b6578" font-size="12">Docker / Podman inicia</text><text x="302" y="124" text-anchor="middle" fill="#5b6578" font-size="12">el contenedor de servicio</text>
+        <path d="M392 90 H413" stroke="#7586a8" stroke-width="3" marker-end="url(#life-arrow)"/>
+        <rect x="422" y="35" width="172" height="110" rx="14" fill="#e9f8f1" stroke="#a9e2c7"/>
+        <circle cx="446" cy="58" r="15" fill="#1fa971"/><text x="446" y="63" text-anchor="middle" fill="#fff" font-size="13" font-weight="700">3</text>
+        <text x="508" y="83" text-anchor="middle" fill="#1d2433" font-size="16" font-weight="700">Spring conecta</text>
+        <text x="508" y="107" text-anchor="middle" fill="#5b6578" font-size="12">@ServiceConnection</text><text x="508" y="124" text-anchor="middle" fill="#5b6578" font-size="12">configura el endpoint</text>
+        <path d="M598 90 H619" stroke="#7586a8" stroke-width="3" marker-end="url(#life-arrow)"/>
+        <rect x="628" y="35" width="172" height="110" rx="14" fill="#fff6e5" stroke="#f1d28d"/>
+        <circle cx="652" cy="58" r="15" fill="#e09a15"/><text x="652" y="63" text-anchor="middle" fill="#fff" font-size="13" font-weight="700">4</text>
+        <text x="714" y="83" text-anchor="middle" fill="#1d2433" font-size="16" font-weight="700">Prueba contra él</text>
+        <text x="714" y="107" text-anchor="middle" fill="#5b6578" font-size="12">La app ejecuta SQL</text><text x="714" y="124" text-anchor="middle" fill="#5b6578" font-size="12">en el motor real</text>
+        <path d="M804 90 H825" stroke="#7586a8" stroke-width="3" marker-end="url(#life-arrow)"/>
+        <rect x="834" y="35" width="156" height="110" rx="14" fill="#f0f2f6" stroke="#d5dae3"/>
+        <circle cx="858" cy="58" r="15" fill="#8892a6"/><text x="858" y="63" text-anchor="middle" fill="#fff" font-size="13" font-weight="700">5</text>
+        <text x="912" y="83" text-anchor="middle" fill="#1d2433" font-size="16" font-weight="700">Se elimina</text>
+        <text x="912" y="107" text-anchor="middle" fill="#5b6578" font-size="12">Fin de la prueba:</text><text x="912" y="124" text-anchor="middle" fill="#5b6578" font-size="12">sin servicio residual</text>
+      </g>
+    </svg>
+    <figcaption>La prueba controla el ciclo de vida; la aplicación se conecta al servicio por un puerto asignado por el runtime.</figcaption>
+  </figure>
+  <div class="nota"><b>El flujo:</b> <span class="mono">JUnit → Testcontainers → Docker/Podman → PostgreSQL</span>. Spring conecta la aplicación al puerto asignado por el motor; no es necesario fijar un puerto de host.</div>
+  <pre><span class="c">// Fragmento ilustrativo para Spring Boot + JUnit 5</span>
+<span class="k">@Testcontainers</span>
+<span class="k">@SpringBootTest</span>
+class PedidoRepositoryIT {
+    <span class="k">@Container</span>
+    <span class="k">@ServiceConnection</span>
+    static PostgreSQLContainer&lt;?&gt; postgres =
+        new PostgreSQLContainer&lt;&gt;(<span class="s">"postgres:16-alpine"</span>);
+}</pre>
+  <p class="lead">JUnit y Spring Boot inicializan el contenedor y la conexión antes de ejecutar las pruebas; al terminar, se cierra el recurso. El detalle del ciclo de vida depende de si el contenedor se declara estático (compartido por la clase) o por instancia.</p>
+</section>
+
+<section>
+  <h2><span class="n">3</span>¿Por qué se usa en pruebas de integración?</h2>
+  <div class="grid g2">
+    <div class="card" style="border-color:var(--verde)"><h3>Fidelidad</h3><p>Comprueba el SQL, el driver, los tipos, las restricciones y el mapeo contra el mismo tipo de motor que se usa en producción.</p></div>
+    <div class="card" style="border-color:var(--azul)"><h3>Repetibilidad</h3><p>Todos pueden usar la misma imagen y configuración, en local y en CI, sin depender de una instalación manual.</p></div>
+    <div class="card" style="border-color:var(--violeta)"><h3>Aislamiento</h3><p>La prueba usa una dependencia temporal, no una base compartida que otros puedan modificar.</p></div>
+    <div class="card" style="border-color:var(--ambar)"><h3>Limpieza automática</h3><p>Reduce los residuos entre ejecuciones y los pasos manuales para preparar o borrar datos de prueba.</p></div>
+  </div>
+  <div class="pregunta"><b>Úsalo donde aporte valor:</b> no hace falta levantar un contenedor para cada prueba unitaria. Es útil en las fronteras donde importa verificar que la integración con una dependencia real funciona.</div>
+  <table class="m" style="font-size:.9rem">
+    <tr><th>Ventajas</th><th>Costes y límites</th></tr>
+    <tr><td class="v1">Motor real, configuración repetible, datos aislados y ciclo de vida automatizado</td><td class="v3">Requiere Docker o Podman; la primera ejecución puede descargar imágenes y tarda más que H2. No valida por sí solo todos los detalles del entorno de producción.</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2><span class="n">4</span>¿Qué otras opciones hay?</h2>
+  <p class="lead">Sí. No todas comprueban lo mismo: elige según la fidelidad, velocidad y aislamiento que necesites.</p>
+  <table class="m" style="font-size:.9rem">
+    <tr><th>Opción</th><th>Úsala cuando…</th><th>Ten en cuenta…</th></tr>
+    <tr><td class="v2">H2 embebida</td><td class="v1">Necesites pruebas rápidas de persistencia y el SQL sea portable</td><td class="v3">No es PostgreSQL: dialectos, tipos y comportamiento pueden diferir</td></tr>
+    <tr><td class="v2">PostgreSQL local o compartido</td><td class="v1">Ya tengas un entorno estable y controlado</td><td class="v3">Gestiona versiones, datos, credenciales, concurrencia y limpieza</td></tr>
+    <tr><td class="v2">Docker Compose o servicio de CI</td><td class="v1">Quieras reutilizar un entorno gestionado por el equipo o el pipeline</td><td class="v3">El proceso debe arrancar, esperar, aislar y limpiar el servicio de forma fiable</td></tr>
+    <tr><td class="v2">Mock o fake del repositorio</td><td class="v1">Pruebes la lógica de negocio sin depender de persistencia</td><td class="v3">No ejecuta SQL ni valida el driver o el mapeo; no sustituye la integración con la base</td></tr>
+  </table>
+  <div class="nota"><b>Regla práctica:</b> muchas unitarias con mocks; pruebas rápidas con H2 si aportan valor; y una batería seleccionada contra el motor real. Testcontainers es una forma automatizada y aislada de ejecutar esa última batería.</div>
+</section>
+
+<section>
+  <h2><span class="n">5</span>Si la integración usa AWS: emulador local o cloud real</h2>
+  <p class="lead">No es obligatorio usar LocalStack ni AWS Emulator. Son opciones para probar rápidamente integraciones contra APIs compatibles de forma local; la decisión depende del servicio, la operación y la fidelidad que necesites.</p>
+  <figure class="infographic">
+    <svg viewBox="0 0 1000 355" role="img" aria-labelledby="aws-map-title aws-map-desc">
+      <title id="aws-map-title">Tres destinos para pruebas que usan el SDK de AWS</title>
+      <desc id="aws-map-desc">El mismo test y AWS SDK pueden apuntar por endpoint override a AWS Emulator o LocalStack localmente, o a una cuenta AWS de pruebas con servicios reales.</desc>
+      <defs><marker id="aws-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#7586a8"/></marker></defs>
+      <text x="20" y="27" fill="#5b6578" font-size="12" font-weight="700">ORIGEN</text>
+      <text x="358" y="27" fill="#5b6578" font-size="12" font-weight="700">CONFIGURACIÓN DEL CLIENTE AWS</text>
+      <text x="704" y="27" fill="#5b6578" font-size="12" font-weight="700">DESTINO DE LA API</text>
+      <g>
+        <rect x="18" y="45" width="260" height="76" rx="13" fill="#eaf0ff" stroke="#bfd0fb"/>
+        <text x="148" y="76" text-anchor="middle" fill="#1d2433" font-size="16" font-weight="700">Test + AWS SDK</text>
+        <text x="148" y="99" text-anchor="middle" fill="#5b6578" font-size="12">código de integración</text>
+        <path d="M285 83 H342" stroke="#7586a8" stroke-width="3" marker-end="url(#aws-arrow)"/>
+        <rect x="352" y="45" width="270" height="76" rx="13" fill="#fff6e5" stroke="#f1d28d"/>
+        <text x="487" y="76" text-anchor="middle" fill="#1d2433" font-size="15" font-weight="700">Endpoint local</text>
+        <text x="487" y="99" text-anchor="middle" fill="#5b6578" font-size="12">sin llamar a AWS real</text>
+        <path d="M629 83 H686" stroke="#7586a8" stroke-width="3" marker-end="url(#aws-arrow)"/>
+        <rect x="696" y="45" width="286" height="76" rx="13" fill="#fff2dc" stroke="#edc575"/>
+        <text x="839" y="76" text-anchor="middle" fill="#1d2433" font-size="16" font-weight="700">AWS Emulator</text>
+        <text x="839" y="99" text-anchor="middle" fill="#5b6578" font-size="12">emulador oficial de AWS</text>
+      </g>
+      <g>
+        <rect x="18" y="139" width="260" height="76" rx="13" fill="#eaf0ff" stroke="#bfd0fb"/>
+        <text x="148" y="170" text-anchor="middle" fill="#1d2433" font-size="16" font-weight="700">Test + AWS SDK</text>
+        <text x="148" y="193" text-anchor="middle" fill="#5b6578" font-size="12">mismo código de aplicación</text>
+        <path d="M285 177 H342" stroke="#7586a8" stroke-width="3" marker-end="url(#aws-arrow)"/>
+        <rect x="352" y="139" width="270" height="76" rx="13" fill="#f1ecff" stroke="#d4c7f5"/>
+        <text x="487" y="170" text-anchor="middle" fill="#1d2433" font-size="15" font-weight="700">Endpoint local</text>
+        <text x="487" y="193" text-anchor="middle" fill="#5b6578" font-size="12">servicio en contenedor</text>
+        <path d="M629 177 H686" stroke="#7586a8" stroke-width="3" marker-end="url(#aws-arrow)"/>
+        <rect x="696" y="139" width="286" height="76" rx="13" fill="#f1ecff" stroke="#d4c7f5"/>
+        <text x="839" y="170" text-anchor="middle" fill="#1d2433" font-size="16" font-weight="700">LocalStack</text>
+        <text x="839" y="193" text-anchor="middle" fill="#5b6578" font-size="12">emulador multi-servicio</text>
+      </g>
+      <g>
+        <rect x="18" y="233" width="260" height="76" rx="13" fill="#eaf0ff" stroke="#bfd0fb"/>
+        <text x="148" y="264" text-anchor="middle" fill="#1d2433" font-size="16" font-weight="700">Test + AWS SDK</text>
+        <text x="148" y="287" text-anchor="middle" fill="#5b6578" font-size="12">suite de integración / smoke</text>
+        <path d="M285 271 H342" stroke="#7586a8" stroke-width="3" marker-end="url(#aws-arrow)"/>
+        <rect x="352" y="233" width="270" height="76" rx="13" fill="#e9f8f1" stroke="#a9e2c7"/>
+        <text x="487" y="264" text-anchor="middle" fill="#1d2433" font-size="15" font-weight="700">Credenciales de prueba</text>
+        <text x="487" y="287" text-anchor="middle" fill="#5b6578" font-size="12">cuenta y recursos aislados</text>
+        <path d="M629 271 H686" stroke="#7586a8" stroke-width="3" marker-end="url(#aws-arrow)"/>
+        <rect x="696" y="233" width="286" height="76" rx="13" fill="#e9f8f1" stroke="#a9e2c7"/>
+        <text x="839" y="264" text-anchor="middle" fill="#1d2433" font-size="16" font-weight="700">AWS real</text>
+        <text x="839" y="287" text-anchor="middle" fill="#5b6578" font-size="12">servicios, IAM, cuotas y configuración</text>
+      </g>
+      <text x="20" y="338" fill="#5b6578" font-size="12">Mismo SDK; cambia el endpoint y el entorno al que apunta la prueba.</text>
+    </svg>
+    <figcaption>Para las dos opciones locales, configura el endpoint del SDK para evitar llamadas accidentales a una cuenta real.</figcaption>
+  </figure>
+
+  <div class="aws-cards">
+    <article class="aws-card aws-official">
+      <span class="badge">AWS oficial · nuevo en 2026</span>
+      <h3>AWS Emulator</h3>
+      <p>Emula APIs de AWS localmente, sin cuenta AWS ni coste de servicio. Usa endpoints de AWS CLI/SDK; el estado de recursos vive en memoria.</p>
+      <p><b>Estado:</b> <a href="https://github.com/aws/aws-emulator/releases/tag/v1.0.1228">v1.0.1228</a> publicada el 14 dic 2026; AWS publica puntuaciones de fidelidad por servicio y actualiza con frecuencia.</p>
+      <p><b>Límites:</b> fidelidad por API; no evalúa políticas IAM; una región/cuenta por instancia; estado en memoria; no es para carga, seguridad ni producción.</p>
+      <p><b>Operación:</b> proceso local en Linux; en macOS/Windows, imagen Docker. Telemetría anónima activada por defecto, desactivable.</p>
+    </article>
+    <article class="aws-card aws-localstack">
+      <span class="badge">Emulador de terceros</span>
+      <h3>LocalStack</h3>
+      <p>Amplio entorno local multi-servicio, ejecutable en contenedor. Su documentación anuncia más de 120 servicios y lo integra con CLI, SDK e infraestructura como código.</p>
+      <p><b>Límites:</b> cobertura y capacidades dependen del servicio, operación y edición; algunos flujos requieren Auth Token. Verifica la matriz vigente.</p>
+    </article>
+    <article class="aws-card aws-sam">
+      <span class="badge">Runtime Lambda local</span>
+      <h3>AWS SAM CLI</h3>
+      <p>Ejecuta funciones Lambda en contenedores con un runtime local parecido al de AWS y ayuda a probar eventos.</p>
+      <p><b>No es un emulador completo de servicios:</b> las llamadas de la función a S3, SQS u otros servicios llegarán a AWS real, salvo que apuntes el SDK a un emulador.</p>
+    </article>
+    <article class="aws-card aws-cloud">
+      <span class="badge">Máxima fidelidad</span>
+      <h3>Cuenta AWS de pruebas</h3>
+      <p>Verifica servicios gestionados reales, políticas IAM, cuotas, eventos e infraestructura desplegada.</p>
+      <p><b>Costes:</b> requiere provisionar y limpiar recursos, credenciales seguras y límites de gasto; usa una cuenta/stack aislado.</p>
+    </article>
+  </div>
+
+  <h3>¿Cuál elijo?</h3>
+  <div class="decision">
+    <div><b style="color:var(--azul)">Lógica de negocio aislada</b>Usa mocks del cliente AWS; rápido, pero no verifica protocolo ni servicio.</div>
+    <div><b style="color:var(--violeta)">Integración local rápida</b>Usa AWS Emulator o LocalStack si soportan exactamente las APIs que tu prueba necesita.</div>
+    <div><b style="color:var(--verde)">IAM, cuotas o comportamiento final</b>Incluye pruebas contra AWS real en una cuenta temporal o de pruebas.</div>
+  </div>
+  <div class="pregunta"><b>Práctica recomendada:</b> mezcla niveles. Mocks para muchos casos de lógica, emulador para contratos y flujos locales, y una suite pequeña en AWS real para validar permisos, configuración y los servicios que el emulador no cubre fielmente.</div>
+  <div class="nota"><b>Relación con Testcontainers:</b> Testcontainers gestiona contenedores de dependencias; no emula AWS por sí mismo. Puede ayudar a levantar LocalStack junto con tu prueba. Para AWS Emulator, sigue su modalidad de instalación/proceso o contenedor documentada y fija una versión reproducible.</div>
+  <p class="lead sources"><b>Fuentes oficiales:</b> <a href="https://docs.aws.amazon.com/emulator/latest/userguide/what-is-service.html">AWS Emulator: overview y límites</a> · <a href="https://docs.aws.amazon.com/emulator/latest/userguide/fidelity.html">fidelidad por API</a> · <a href="https://docs.aws.amazon.com/emulator/latest/userguide/telemetry.html">telemetría</a> · <a href="https://github.com/aws/aws-emulator/releases">releases de AWS Emulator</a> · <a href="https://docs.localstack.cloud/">LocalStack</a> · <a href="https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/using-sam-cli-local.html">AWS SAM local</a> · <a href="https://docs.aws.amazon.com/lambda/latest/dg/testing-guide.html">estrategias de pruebas de AWS</a>.</p>
+</section>
+
+<section>
+  <h2><span class="n">6</span>Lenguajes y estado del ecosistema</h2>
+  <p class="lead">Fotografía del ecosistema consultada el <b>14 de diciembre de 2026</b>. Testcontainers no es una única biblioteca multiplataforma: hay implementaciones separadas, con APIs, versiones y ritmos de mantenimiento propios.</p>
+  <div class="grid g2">
+    <div class="card" style="border-color:var(--verde)">
+      <h3>Implementaciones principales con guías oficiales</h3>
+      <p>
+        <a href="https://java.testcontainers.org/">Java</a> ·
+        <a href="https://golang.testcontainers.org/">Go</a> ·
+        <a href="https://dotnet.testcontainers.org/">.NET</a> ·
+        <a href="https://node.testcontainers.org/">Node.js (JavaScript/TypeScript)</a> ·
+        <a href="https://testcontainers-python.readthedocs.io/en/latest/">Python</a>
+      </p>
+    </div>
+    <div class="card" style="border-color:var(--azul)">
+      <h3>Otras implementaciones enlazadas por el proyecto</h3>
+      <p>
+        <a href="https://rust.testcontainers.org/">Rust</a> ·
+        <a href="https://github.com/testcontainers/testcontainers-ruby">Ruby</a> ·
+        <a href="https://php.testcontainers.org/">PHP</a> ·
+        <a href="https://github.com/testcontainers/testcontainers-hs">Haskell</a> ·
+        <a href="https://cljdoc.org/d/clj-test-containers/clj-test-containers/">Clojure</a> ·
+        <a href="https://github.com/testcontainers/testcontainers-elixir">Elixir</a> ·
+        <a href="https://github.com/testcontainers/testcontainers-scala">Scala</a> ·
+        <a href="https://github.com/testcontainers/testcontainers-native">Native (C)</a>
+      </p>
+    </div>
+  </div>
+  <div class="nota"><b>Importante:</b> que una implementación aparezca en la lista no implica que todas tengan el mismo nivel de soporte, cobertura de módulos o integración con frameworks. Revisa la actividad y documentación de la biblioteca de tu lenguaje.</div>
+  <h3>Releases estables recientes observados</h3>
+  <table class="m" style="font-size:.9rem">
+    <tr><th>Implementación</th><th>Versión observada</th><th>Fecha</th></tr>
+    <tr><td class="v2">Java</td><td class="v1"><a href="https://github.com/testcontainers/testcontainers-java/releases/tag/2.0.5">2.0.5</a></td><td class="v1">20 abr 2026</td></tr>
+    <tr><td class="v2">Go</td><td class="v1"><a href="https://github.com/testcontainers/testcontainers-go/releases/tag/v0.45.0">v0.45.0</a></td><td class="v1">5 nov 2026</td></tr>
+    <tr><td class="v2">.NET</td><td class="v1"><a href="https://github.com/testcontainers/testcontainers-dotnet/releases/tag/4.17.0">4.17.0</a></td><td class="v1">16 nov 2026</td></tr>
+    <tr><td class="v2">Node.js</td><td class="v1"><a href="https://github.com/testcontainers/testcontainers-node/releases/tag/v12.2.2">v12.2.2</a></td><td class="v1">19 nov 2026</td></tr>
+    <tr><td class="v2">Python</td><td class="v1"><a href="https://github.com/testcontainers/testcontainers-python/releases/tag/testcontainers-v4.15.0">4.15.0</a></td><td class="v1">24 jul 2026</td></tr>
+  </table>
+  <p class="lead">Esto muestra actividad reciente en varios proyectos, pero no es una comparación de calidad ni de compatibilidad. Consulta siempre el release más reciente y su matriz de requisitos antes de adoptarlo.</p>
+  <div class="pregunta"><b>En este curso:</b> los ejemplos son Java con Spring Boot. El proyecto fija Spring Boot 3.3.5 y deja que su gestión de dependencias determine las versiones compatibles; no conviene cambiar a la versión upstream más nueva sin revisar compatibilidad y notas de migración.</div>
+  <h3>Tendencia técnica</h3>
+  <div class="grid g3">
+    <div class="card"><h3>Dependencias como código</h3><p>Imagen, configuración y esperas quedan declaradas en la prueba.</p></div>
+    <div class="card"><h3>Puertos dinámicos y readiness</h3><p>Evita puertos fijos y espera a que el servicio esté listo antes de probarlo.</p></div>
+    <div class="card"><h3>Más que bases de datos</h3><p>Hay módulos para colas, navegadores, servicios cloud emulados y cualquier imagen personalizada.</p></div>
+  </div>
+  <div class="nota"><b>Runtime:</b> se necesita un motor compatible con Docker API. Docker es el camino más documentado; Podman puede funcionar mediante su socket compatible, pero su configuración depende del lenguaje y del entorno.</div>
+  <p class="lead">Fuentes: <a href="https://testcontainers.com/">sitio oficial y lenguajes</a> · <a href="https://java.testcontainers.org/">documentación Java</a> · <a href="https://github.com/testcontainers/testcontainers-java/releases">releases Java</a> · <a href="https://github.com/testcontainers/testcontainers-go/releases">releases Go</a> · <a href="https://github.com/testcontainers/testcontainers-dotnet/releases">releases .NET</a> · <a href="https://github.com/testcontainers/testcontainers-node/releases">releases Node.js</a> · <a href="https://github.com/testcontainers/testcontainers-python/releases">releases Python</a>.</p>
+</section>
+
+<section>
+  <h2><span class="n">7</span>Cuándo elegir Testcontainers</h2>
+  <div class="flow">
+    <div class="step" style="background:var(--azul)"><b>¿Importa el comportamiento real?</b><span>SQL específico, tipos, transacciones o driver.</span></div>
+    <div class="step" style="background:var(--violeta)"><b>¿Necesitas aislamiento?</b><span>Sin datos ni servicios compartidos.</span></div>
+    <div class="step" style="background:var(--verde)"><b>¿El entorno tiene motor de contenedores?</b><span>Docker o Podman local y en CI.</span></div>
+    <div class="step" style="background:var(--gris)"><b>Entonces es buena opción</b><span>Si no, usa una alternativa consciente de sus límites.</span></div>
+  </div>
+  <div class="nota">En este curso, las pruebas con contenedores son opcionales y se ejecutan con la etiqueta <span class="mono">contenedores</span>. Consulta la <a href="../docs/contenedores-podman.md">guía de Podman y Docker</a> y el <a href="modulo-04-integracion.html">resumen visual del módulo 04</a>.</div>
+</section>
+
+</main>
+<footer>Curso «Testing y Calidad de Software para Desarrolladores» · Guía de Testcontainers · Se imprime bien (Ctrl+P)</footer>
+</body>
+</html>
