@@ -92,13 +92,26 @@
 </section>
 
 <section>
-  <h2><span class="n">7</span>Contenedores: Podman y Docker</h2>
-  <div class="flow">
-    <div class="step" style="background:var(--azul)"><b>1 · La prueba arranca</b><span>Testcontainers levanta <span class="mono" style="color:#1d2433">PostgreSQLContainer</span>.</span></div>
-    <div class="step" style="background:var(--violeta)"><b>2 · Se conecta sola</b><span><span class="mono" style="color:#1d2433">@ServiceConnection</span> configura la aplicación.</span></div>
-    <div class="step" style="background:var(--verde)"><b>3 · Se ejecutan las pruebas</b><span>Mismo motor que producción.</span></div>
-    <div class="step" style="background:var(--gris)"><b>4 · Se destruye</b><span>Al terminar. Sin residuos.</span></div>
+  <h2><span class="n">7</span>¿Por qué Testcontainers?</h2>
+  <p class="lead">No simula la base de datos: levanta el motor real que queremos probar, lo conecta a la aplicación y lo retira al terminar.</p>
+  <div class="vs">
+    <div class="mal"><h3>H2 o un mock</h3><span class="mono">Prueba → aplicación → H2 / mock</span><p>Rápido y útil para muchas pruebas, pero no reproduce exactamente el dialecto, tipos, driver ni comportamiento de PostgreSQL.</p></div>
+    <div class="bien"><h3>PostgreSQL con Testcontainers</h3><span class="mono">Prueba → aplicación → PostgreSQL real</span><p>La prueba usa una base desechable, aislada de las bases compartidas y de otros desarrolladores.</p></div>
   </div>
+  <div class="flow">
+    <div class="step" style="background:var(--azul)"><b>1 · Preparar</b><span>Testcontainers levanta <span class="mono" style="color:#1d2433">PostgreSQLContainer</span>.</span></div>
+    <div class="step" style="background:var(--violeta)"><b>2 · Conectar</b><span><span class="mono" style="color:#1d2433">@ServiceConnection</span> configura la aplicación.</span></div>
+    <div class="step" style="background:var(--verde)"><b>3 · Verificar</b><span>Se ejecuta SQL contra el motor real.</span></div>
+    <div class="step" style="background:var(--gris)"><b>4 · Limpiar</b><span>Se destruye el entorno desechable.</span></div>
+  </div>
+  <h3>Otras opciones: elige según lo que quieras comprobar</h3>
+  <table class="m" style="font-size:.9rem">
+    <tr><th>Opción</th><th>Ventaja</th><th>Límite / cuándo usarla</th></tr>
+    <tr><td class="v2">H2 embebida</td><td class="v1">Muy rápida, sin motor externo</td><td class="v3">No es PostgreSQL; buena para comprobaciones frecuentes, no como única validación del motor real</td></tr>
+    <tr><td class="v2">PostgreSQL local o compartido</td><td class="v1">Motor real sin crear un contenedor por prueba</td><td class="v3">Instalación, limpieza y versiones pueden variar; cuidado con datos compartidos</td></tr>
+    <tr><td class="v2">Docker Compose o servicio de CI</td><td class="v1">Motor real con configuración reutilizable</td><td class="v3">El pipeline debe gestionar disponibilidad, puertos, aislamiento y limpieza</td></tr>
+    <tr><td class="v2">Mock del repositorio</td><td class="v1">Rápido para aislar lógica de negocio</td><td class="v3">No prueba SQL, driver ni mapeo; complementa, no reemplaza integración</td></tr>
+  </table>
   <div class="nota"><b>En el curso:</b> las pruebas con contenedores llevan la etiqueta <span class="mono">contenedores</span> y no corren por defecto. Con Podman, antes ejecuta <span class="mono">source scripts/podman-env.sh</span>. Costes: necesita un motor de contenedores, el primer arranque descarga la imagen y suma segundos.</div>
 </section>
 

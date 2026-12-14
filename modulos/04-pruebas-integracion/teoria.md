@@ -139,11 +139,28 @@ Un conjunto de pruebas bien aislado pasa en **cualquier orden**. Se comprueba co
 
 ## 6. Contenedores: Podman y Docker
 
-Testcontainers levanta contenedores desde la propia prueba (`PostgreSQLContainer`), los destruye al terminar y
-conecta la aplicación a ellos automáticamente (`@ServiceConnection`). Funciona con Podman o Docker.
+En una prueba de persistencia interesa que el código de la aplicación hable con **PostgreSQL de verdad**, no con
+una imitación. Testcontainers levanta el contenedor desde la prueba (`PostgreSQLContainer`), conecta la aplicación
+a su puerto dinámico (`@ServiceConnection`) y lo elimina al terminar. Así se ejercitan las consultas, el driver,
+el mapeo y el comportamiento propio del motor, en un entorno desechable y separado de las bases de datos de
+desarrollo o de otros equipos.
 
-Ventajas: el mismo motor que en producción, sin instalar nada a mano, entorno idéntico para todos.
-Costes: requiere un motor de contenedores; el primer arranque descarga la imagen; añade segundos.
+La prueba sigue siendo una integración acotada: arranca la aplicación y la base de datos necesaria, no todo el
+entorno de producción. Si producción usa PostgreSQL, configura la misma versión mayor en el contenedor para
+reducir diferencias. No garantiza por sí sola que producción esté bien configurada ni sustituye pruebas contra
+servicios externos reales cuando esas pruebas sean necesarias.
+
+| Opción | Qué aporta | Límites y cuándo elegirla |
+|---|---|---|
+| H2 embebida | Muy rápida, no requiere motor externo | No es PostgreSQL; úsala para pruebas rápidas y consultas/mapeos portables, no como única validación del motor real |
+| PostgreSQL compartido o instalado a mano | Motor real sin crear contenedor por prueba | Requiere instalación/configuración y limpieza; datos compartidos, versiones distintas o estado residual pueden volver las pruebas frágiles |
+| PostgreSQL gestionado por Docker Compose o CI | Motor real y configuración reutilizable | Hay que arrancarlo, asignar puertos, esperar disponibilidad y limpiarlo por separado; útil si el equipo ya gestiona ese ciclo |
+| Mock del repositorio o de la base de datos | Rápido para probar lógica de negocio aislada | No prueba SQL, driver ni mapeo; complementa, pero no sustituye, una prueba de integración de persistencia |
+
+Testcontainers resulta especialmente útil cuando queremos fidelidad del motor y que cada ejecución prepare y
+limpie su propia dependencia. Su coste es que requiere Docker o Podman, puede descargar imágenes la primera vez
+y tarda más que H2. En CI se puede usar un motor compartido o un servicio gestionado si el pipeline garantiza
+versión, disponibilidad, aislamiento y limpieza equivalentes.
 
 En el curso las pruebas con contenedores llevan la etiqueta `contenedores` y no se ejecutan por defecto.
 Configuración y problemas frecuentes: [`docs/contenedores-podman.md`](../../docs/contenedores-podman.md).
